@@ -269,12 +269,12 @@
                                         	<td>Category</td>
                                             <td>
                                             <select name="category" onChange="showDrugName(this.value);" id="category" class="form-control input-sm" style="width: 100%;" required>
-                                                            	<option value="">- Paricular Category -</option>
+                                                            	<option value="">- Particular Category -</option>
 																<?php 
 																foreach($particular_cat as $particular_cat){?>
                                                             	<option value="<?php echo $particular_cat->group_id;?>"><?php echo $particular_cat->group_name;?></option>
                                                                 <?php }?>
-                                                            </select>
+                                            </select>
                                             </td>
                                         </tr>
                                         <tr>
@@ -282,7 +282,7 @@
                                             <td>
                                            	<span id="showCategories">
                         					<select name="item" id="item" class="form-control input-sm" style="width: 100%;" required>
-                        						<option value="">- Paricular Item -</option>
+                        						<option value="">- Particular Item -</option>
                         					</select>
                                             </span>
                                             </td>

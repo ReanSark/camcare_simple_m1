@@ -128,9 +128,8 @@
 <div class="top-rule"></div>
 
 <section class="section">
-  <div class="section-title"><span>ព័ត៌មានអ្នកជំងឺ</span></div>
   <div class="field-grid">
-    <div class="field"><div class="field-label">ឈ្មោះពេញរបស់អ្នកជំងឺ</div><div class="field-line"><?php echo $patientInfo->name?></div></div>
+    <div class="field"><div class="field-label">ឈ្មោះអតិថិជន</div><div class="field-line"><?php echo $patientInfo->name?></div></div>
     <div class="field"><div class="field-label">លេខទូរស័ព្ទ</div><div class="field-line"><?php echo $patientInfo->phone_no?></div></div>
     <div class="field"><div class="field-label">អាសយដ្ឋាន (ខេត្ត/ក្រុង)</div><div class="field-line"><?php echo $patientInfo->province?></div></div>
   </div>

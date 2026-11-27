@@ -104,7 +104,7 @@ body{font-family:Arial,"Noto Sans Khmer","Khmer OS",sans-serif;color:#24566c}
         <div class="clinic-title">ព័ត៌មានអ្នកជំងឺ</div>
         <div class="header-date"><?php echo $e($opdNo); ?> - កាលបរិច្ឆេទ៖ <?php echo $e($today); ?></div>
     </div>
-    <div class="mrn"><?php echo $e($patientNo); ?></div>
+    <div class="mrn">MRN <?php echo $e($patientNo); ?></div>
 </header>
 <div class="top-rule"></div>
 
