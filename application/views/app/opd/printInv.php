@@ -204,14 +204,16 @@
         </div>
 
         <div>
-          $ <?php echo number_format($detailsInv->qty,4); ?>
+          <?php echo number_format($detailsInv->qty,2); ?>
         </div>
 
         <div>
           $ <?php echo number_format($detailsInv->rate,4); ?>
         </div>
 
-        <div></div>
+        <div>
+          <?php echo number_format($detailsInv->discount_percent,2); ?> %
+        </div>
 
         <div>
           $ <?php echo number_format($detailsInv->amount,4); ?>

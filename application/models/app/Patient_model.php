@@ -316,10 +316,4 @@ class Patient_model extends CI_Model{
 		$query = $this->db->get("patient_personal_info A");
 		return $query->row();
 	}
-	
-	
-	
-	
-	
-	
 }
