@@ -287,7 +287,8 @@
                                                 	<td><input type="hidden" name="isPackage<?php echo $num;?>" id="isPackage<?php echo $num;?>" value="<?php echo $detailsInv->isPackage?>"><input type="hidden" name="item_type<?php echo $num;?>" id="item_type<?php echo $num;?>" value="<?php echo html_escape($detailsInv->item_type);?>"><input type="hidden" name="item_id<?php echo $num;?>" id="item_id<?php echo $num;?>" value="<?php echo (int)$detailsInv->item_id;?>"><input type="text" size="7" style="width:98%; background-color:#F9F9f9; border:1px solid #ccc; text-align:right" name="id<?php echo $num;?>" id="id<?php echo $num;?>" value="<?php echo $num;?>. " readonly="true"></td>
                                                     <td><input type="text" size="7" style="width:98%; background-color:#F9F9f9; border:1px solid #ccc;" name="bill_name<?php echo $num;?>" id="bill_name<?php echo $num;?>" value="<?php echo $detailsInv->bill_name?>" readonly="true"></td>
                                                     <td><input type="text" size="7" style="width:98%; text-align:right" name="qty<?php echo $num;?>" id="qty<?php echo $num;?>" class="<?php echo $num;?>" value="<?php echo $detailsInv->qty?>" onBlur="return validate_input(this.className,'qty')" onkeyup="validate_gross(this.className,'qty')" onkeypress="return isNumberKey(event)" <?php echo ($OR_number != "-") ? 'readonly="readonly"' : ''; ?> ></td>
-                                                    <td><input type="text" size="7" style="width:98%; text-align:right" name="rate<?php echo $num;?>" id="rate<?php echo $num;?>" class="<?php echo $num;?>" value="<?php echo $detailsInv->rate?>" readonly></td>
+                                                    <?php $manualRateAllowed = ($detailsInv->item_type === 'particular' && in_array((int)$detailsInv->item_group_id, array(4, 10), true)); ?>
+                                                    <td><input type="text" size="7" style="width:98%; text-align:right" name="rate<?php echo $num;?>" id="rate<?php echo $num;?>" class="<?php echo $num;?>" value="<?php echo html_escape($detailsInv->rate); ?>" onkeyup="validate_rate(<?php echo $num;?>)" onblur="validate_rate(<?php echo $num;?>)" onkeypress="return isNumberKey(event)" <?php echo (!$manualRateAllowed || $OR_number != '-') ? 'readonly="readonly"' : ''; ?>></td>
                                                     <td><input type="text" size="7" style="width:98%; text-align:right" name="discount_percent<?php echo $num;?>" id="discount_percent<?php echo $num;?>" value="<?php echo isset($detailsInv->discount_percent) ? $detailsInv->discount_percent : 0;?>" onkeyup="validate_item_discount(<?php echo $num;?>)" onkeypress="return isNumberKey(event)" <?php echo ($OR_number != "-") ? 'readonly="readonly"' : ''; ?>></td>
                                                     <td><input type="text" size="7" style="width:98%; background-color:#F9F9f9; border:1px solid #ccc; text-align:right" name="amount<?php echo $num;?>" id="amount<?php echo $num;?>" value="<?php echo $detailsInv->amount?>" readonly="true"></td>
                                                     <td><input type="text" size="7" style="width:98%;" name="note<?php echo $num;?>" id="note<?php echo $num;?>" value="<?php echo $detailsInv->note?>" <?php echo ($OR_number != "-") ? 'readonly="readonly"' : ''; ?>></td>
@@ -902,7 +903,7 @@ xmlhttp2.send();
                         var billCategory = document.getElementById("bill_category").value;
                         var qty = document.getElementById("qty").value.trim();
                         var note = document.getElementById("note").value;
-                        var itemSelect, itemId, itemType, particular, rate, rateInput;
+                        var itemSelect, itemId, itemType, particular, rate, rateInput, itemGroupId = 0;
 
                         if (!/^\d+$/.test(qty) || parseInt(qty, 10) < 1) {
                             alert("Please enter a positive whole-number quantity.");
@@ -923,6 +924,8 @@ xmlhttp2.send();
                         }
 
                         itemId = itemSelect ? itemSelect.value : "";
+                        var groupInput = billCategory === "particular" ? document.querySelector('#showRate input[name="item_group_id"]') : null;
+                        itemGroupId = groupInput ? groupInput.value : 0;
                         if (!itemId || !rateInput || rateInput.value.trim() === "") {
                             alert("Please select an item and wait for its catalogue price to load.");
                             return false;
@@ -960,7 +963,8 @@ xmlhttp2.send();
                         c.innerHTML = "<input type=\"text\" size=\"7\" style=\"width:98%; background-color:#F9F9f9; border:1px solid #ccc;\" name=\"bill_name" + lastRow + "\" id=\"bill_name" + lastRow + "\" value=\"\" readonly=\"true\">";
                         c.firstChild.value = particular;
                         d.innerHTML = "<input type=\"text\" size=\"7\" style=\"width:98%; text-align:right\" name=\"qty" + lastRow + "\" id=\"qty" + lastRow + "\" class=\"" + lastRow + "\" value=\"" + qty + "\" onBlur=\"return validate_input(this.className,'qty')\" onkeyup=\"validate_gross(this.className,'qty')\" onkeypress=\"return isNumberKey(event)\">";
-                        e.innerHTML = "<input type=\"text\" size=\"7\" style=\"width:98%; text-align:right\" name=\"rate" + lastRow + "\" id=\"rate" + lastRow + "\" class=\"" + lastRow + "\" value=\"" + rate.toFixed(2) + "\" readonly>";
+                        var allowManualRate = itemType === "particular" && (itemGroupId === "4" || itemGroupId === "10");
+                        e.innerHTML = "<input type=\"text\" size=\"7\" style=\"width:98%; text-align:right\" name=\"rate" + lastRow + "\" id=\"rate" + lastRow + "\" class=\"" + lastRow + "\" value=\"" + rate.toFixed(2) + "\" onkeyup=\"validate_rate(" + lastRow + ")\" onblur=\"validate_rate(" + lastRow + ")\" onkeypress=\"return isNumberKey(event)\" " + (allowManualRate ? "" : "readonly=\"readonly\"") + ">";
                         f.innerHTML = "<input type=\"text\" style=\"width:98%;text-align:right\" name=\"discount_percent" + lastRow + "\" id=\"discount_percent" + lastRow + "\" value=\"0\" onkeyup=\"validate_item_discount(" + lastRow + ")\" onkeypress=\"return isNumberKey(event)\">";
                         g.innerHTML = "<input type=\"text\" style=\"width:98%;background:#F9F9F9;text-align:right\" name=\"amount" + lastRow + "\" id=\"amount" + lastRow + "\" value=\"" + amount + "\" readonly>";
                         h.innerHTML = "<input type=\"text\" style=\"width:98%;\" name=\"note" + lastRow + "\" id=\"note" + lastRow + "\" value=\"\">";
@@ -1024,6 +1028,19 @@ xmlhttp2.send();
                         }
 
                         document.getElementById("hdnrowcnt").value = tbody.rows.length;
+                        getGross();
+                    }
+
+                    function validate_rate(id) {
+                        var field = document.getElementById("rate" + id);
+                        if (!field) return;
+                        var value = field.value.trim();
+                        if (value === "" || !/^\d{1,8}(\.\d{1,2})?$/.test(value) || Number(value) > 99999999.99) {
+                            field.setCustomValidity("Enter a valid rate with no more than two decimal places.");
+                        } else {
+                            field.setCustomValidity("");
+                        }
+                        calculateItemAmount(id);
                         getGross();
                     }
 
@@ -1108,7 +1125,7 @@ xmlhttp2.send();
                             var amount = Number(amountField.value);
 
                             if (!isFinite(qty) || qty <= 0 || Math.floor(qty) !== qty ||
-                                !isFinite(rate) || rate < 0 ||
+                                !isFinite(rate) || rate < 0 || rate > 99999999.99 || !/^\d{1,8}(\.\d{1,2})?$/.test(rateField.value.trim()) ||
                                 !isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100 ||
                                 !isFinite(amount) || amount < 0) {
                                 alert("Please check the quantity, rate, discount, and amount on item row " + i + ".");

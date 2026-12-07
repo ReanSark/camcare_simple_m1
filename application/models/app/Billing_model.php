@@ -65,7 +65,7 @@ class Billing_model extends CI_Model{
 	}
 	
 	public function getRate($id){
-		$this->db->select("charge_amount,particular_name");
+		$this->db->select("charge_amount,particular_name,group_id");
 		$query = $this->db->get_where("bill_particular",array('particular_id' => $id));	
 		return $query->row();
 	}
@@ -109,9 +109,20 @@ class Billing_model extends CI_Model{
 		return round($percent, 2);
 	}
 
+	/** Validate a cashier-entered rate for the two approved particular groups. */
+	private function validatedManualRate($raw, $label){
+		$value = trim((string)$raw);
+		if ($value === '' || !preg_match('/^\d{1,8}(\.\d{1,2})?$/', $value)) {
+			return $label.' must be a valid amount with no more than two decimal places.';
+		}
+		$rate = (float)$value;
+		if ($rate < 0 || $rate > 99999999.99) return $label.' is outside the supported amount range.';
+		return round($rate, 2);
+	}
+
 	/**
-	 * Create a new invoice using catalogue prices from the database.
-	 * Browser-submitted rate, amount, subtotal and total are never trusted.
+	 * Create a new invoice. Catalogue prices remain authoritative except for
+	 * particular items in Small Surgery (group 4) and Other Income (group 10).
 	 */
 	public function saveNewInvoice(){
 		$opdNo = trim((string)$this->input->post('opd_no'));
@@ -140,7 +151,13 @@ class Billing_model extends CI_Model{
 			if ($type === 'particular') {
 				$item = $this->db->get_where('bill_particular', array('particular_id' => (int)$itemId, 'InActive' => 0))->row();
 				if (!$item) return 'A selected billing item is no longer available. Please refresh and add it again.';
-				$name = $item->particular_name; $rate = (float)$item->charge_amount;
+				$name = $item->particular_name;
+				if (in_array((int)$item->group_id, array(4, 10), true)) {
+					$rate = $this->validatedManualRate($this->input->post('rate'.$i), 'Rate on row '.$i);
+					if (!is_numeric($rate)) return $rate;
+				} else {
+					$rate = (float)$item->charge_amount;
+				}
 			} elseif ($type === 'medicine') {
 				$item = $this->db->get_where('medicine_drug_name', array('drug_id' => (int)$itemId, 'InActive' => 0))->row();
 				if (!$item) return 'A selected medicine is no longer available. Please refresh and add it again.';
@@ -155,7 +172,7 @@ class Billing_model extends CI_Model{
 				$name = $item->surgery_name; $rate = (float)$item->total_costs;
 			}
 
-			if ($rate < 0) return 'Invalid catalogue price on row '.$i.'.';
+			if ($rate < 0) return 'Invalid item rate on row '.$i.'.';
 			$discountPercent = $this->validatedDiscountPercent($this->input->post('discount_percent'.$i), 'Item discount on row '.$i);
 			if (!is_numeric($discountPercent)) return $discountPercent;
 
@@ -207,8 +224,8 @@ class Billing_model extends CI_Model{
 	}
 
 	/**
-	 * Update an existing unpaid invoice safely.
-	 * All item prices and names are reloaded from their catalogue source.
+	 * Update an existing unpaid invoice safely. Catalogue prices remain
+	 * authoritative except for particular items in groups 4 and 10.
 	 */
 	public function updateExistingInvoice(){
 		$invoiceNo = trim((string)$this->input->post('invoiceno'));
@@ -234,7 +251,13 @@ class Billing_model extends CI_Model{
 			if ($type === 'particular') {
 				$item = $this->db->get_where('bill_particular', array('particular_id' => (int)$itemId, 'InActive' => 0))->row();
 				if (!$item) return 'A selected billing item is no longer available.';
-				$name = $item->particular_name; $rate = (float)$item->charge_amount;
+				$name = $item->particular_name;
+				if (in_array((int)$item->group_id, array(4, 10), true)) {
+					$rate = $this->validatedManualRate($this->input->post('rate'.$i), 'Rate on row '.$i);
+					if (!is_numeric($rate)) return $rate;
+				} else {
+					$rate = (float)$item->charge_amount;
+				}
 			} elseif ($type === 'medicine') {
 				$item = $this->db->get_where('medicine_drug_name', array('drug_id' => (int)$itemId, 'InActive' => 0))->row();
 				if (!$item) return 'A selected medicine is no longer available.';
@@ -335,12 +358,12 @@ class Billing_model extends CI_Model{
 	}
 	
 	public function detailsInv($iop_no,$invoiceno){
-		$this->db->where(array(
-			'iop_id'	=>		$iop_no,
-			'invoice_no'	=>		$invoiceno
-		));
-		$this->db->order_by("id","ASC");
-		$query = $this->db->get('iop_billing_t');
+		$this->db->select('iop_billing_t.*, bill_particular.group_id AS item_group_id');
+		$this->db->from('iop_billing_t');
+		$this->db->join('bill_particular', "bill_particular.particular_id = iop_billing_t.item_id AND iop_billing_t.item_type = 'particular'", 'left');
+		$this->db->where(array('iop_billing_t.iop_id' => $iop_no, 'iop_billing_t.invoice_no' => $invoiceno));
+		$this->db->order_by('iop_billing_t.id', 'ASC');
+		$query = $this->db->get();
 		return $query->result();
 	}
 	
