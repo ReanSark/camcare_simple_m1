@@ -39,7 +39,6 @@ class Doctor_model extends CI_Model{
 				B.patient_no like '%".$this->input->post('search')."%' or 
 				A.IO_ID like '%".$this->input->post('search')."%'
 				) 
-				and E.user_id = '".$this->session->userdata('user_id')."' 
 				and A.date_visit between '".$cFrom."' and '".$cTo."'  
 				and A.patient_type = 'OPD' 
 				and A.InActive = 0";
@@ -84,8 +83,6 @@ class Doctor_model extends CI_Model{
 				B.patient_no like '%".$this->input->post('search')."%' or 
 				A.IO_ID like '%".$this->input->post('search')."%'
 				) 
-				and A.department_id = '".$this->session->userdata('department')."' 
-				and E.user_id = '".$this->session->userdata('user_id')."' 
 				and A.date_visit between '".$cFrom."' and '".$cTo."' 
 				and A.patient_type = 'OPD' 
 				and A.InActive = 0";

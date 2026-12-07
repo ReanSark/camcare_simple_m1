@@ -138,7 +138,7 @@
 <section class="section">
   <div class="patient-grid">
     <div class="field"><div class="field-label">លេខវិក្កយបត្រ</div><div class="field-line"><?php echo $headerInv->invoice_no?></div></div>
-    <div class="field"><div class="field-label">អត្រាប្តូរប្រាក់</div><div class="field-line"><?php echo ($exchangeRateDisplay !== null) ? '1 USD = ' . number_format($exchangeRateDisplay, 4) . ' KHR' : '—'; ?></div></div>
+    <div class="field"><div class="field-label">អត្រាប្តូរប្រាក់</div><div class="field-line"><?php echo ($exchangeRateDisplay !== null) ? '1 USD = ' . number_format($exchangeRateDisplay, 0) . ' KHR' : '—'; ?></div></div>
     <div class="field"><div class="field-label">កាលបរិច្ឆេទនៃសេវាកម្ម (ថ្ងៃ / ខែ / ឆ្នាំ)</div><div class="field-line"><?php echo date("d M Y", strtotime($headerInv->dDate));?></div></div>
   </div>
 </section>
@@ -269,7 +269,13 @@
 
 <div class="signatures">
   <!-- <div class="signature"><div><div>ហត្ថលេខារបស់អ្នកបង់ថ្លៃសេវា</div><div class="signature-line"></div></div><div class="signature-date">កាលបរិច្ឆេទ: ____ / ____ / ______</div></div> -->
-  <div class="signature"><div><div>ហត្ថលេខារបស់អ្នកទទួលប្រាក់</div><div class="signature-line"></div></div></div>
+  <div class="signature">
+    <div>
+      <div>ហត្ថលេខារបស់អ្នកទទួលប្រាក់</div>
+      <div class="signature-line"></div>
+      <div><?php echo $userInfo->firstname." ".$userInfo->lastname;?></div>
+    </div>
+  </div>
 </div>
 
 </div>
