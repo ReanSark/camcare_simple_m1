@@ -2,7 +2,6 @@
 <html lang="en">
   
 <head>
-<head>
 
 
     <meta charset="utf-8">
@@ -29,10 +28,7 @@
 	<link href="<?php echo base_url()?>public/login/css/style.css" rel="stylesheet" type="text/css">
 	<link href="<?php echo base_url()?>public/login/css/pages/signin.css" rel="stylesheet" type="text/css">
 
-
-
-
-
+</head>
 
 <body bgcolor="#FFFFFF">
 	<script src="<?php echo base_url()?>public/login/js/jquery-1.7.2.min.js"></script>
@@ -41,18 +37,9 @@
 		
 	});
     </script>
-    
-
-
-<!-- /background image
  
-<div style="background: #FFFFFF url('<?php echo base_url()?>public/img/new/hms_login_bg.png'); 
-    background-position: center; background-size:cover; ">
-	
-	-->
-
-
-
+<!-- <div style="background: #FFFFFF url('<?php echo base_url()?>public/company_logo/camcare-color-secondary-landscape.png'); 
+    background-position: center; background-size:cover; "> -->
 	
 <br /><br /><br /><br /><br /><br /><br />
 <div class="row">
@@ -111,7 +98,7 @@
 								<button class="button btn btn-primary btn-large">Log In</button>
 							</div> <!-- .actions -->
 						</form>
-						<p>Official Version 1.1 - Updated 4 November 2026</p>
+						<p>Official Version 1.2 - Updated 7 December 2026</p>
 						
 					</div> <!-- /content -->
 					
