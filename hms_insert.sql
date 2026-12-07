@@ -588,7 +588,8 @@ INSERT INTO `diagnosis` (`diagnosis_id`, `diagnosis_name`, `diagnosis_desc`, `In
 (204, 'MEDICATION REFILL VISIT', 'Encounter for medication refill', 0),
 (205, 'SCREENING EXAMINATION', 'Encounter for screening examination', 0),
 (206, 'IMMUNIZATION VISIT', 'Encounter for immunization', 0),
-(207, 'VACCINATION VISIT', 'Encounter for vaccination', 0);
+(207, 'VACCINATION VISIT', 'Encounter for vaccination', 0),
+(208, 'OTHER', 'Other Diagnosis', 0);
 INSERT INTO `floor` (`floor_id`, `floor_name`, `floor_description`, `InActive`) VALUES
 (1, 'Ground Floor', 'Ground Floor', 0),
 (2, 'Middle Floor', 'Middle Floor', 0),
