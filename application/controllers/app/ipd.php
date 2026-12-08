@@ -132,7 +132,7 @@ class Ipd extends General{
 		//update bed status to vacant and remove patient has been admitted
 		$this->db->query("update room_beds set nStatus = 'Vacant',patient_no = '' where patient_no = '".$iop_no."'");
 		
-		redirect(base_url().'app/ipd/index/'.$iop_no.'/'.$patient_no);
+		redirect(base_url().'app/ipd/index');
 	}
 	
 	public function registration(){

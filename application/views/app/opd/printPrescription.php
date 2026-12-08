@@ -139,10 +139,10 @@
 
     <main class="sheet">
         <header class="header">
-            <div><img class="clinic-logo" src="<?php echo base_url('public/img/camcare-prescription-logo.png'); ?>" alt="Camcare Clinic"></div>
+            <div><img src="<?php echo base_url()?>public/company_logo/camcare-logo-color-primary-portrait.png" height="100"></div>
             <div class="clinic-title">
                 <div class="khmer-title">វេជ្ជបញ្ជារបស់គ្រូពេទ្យ</div>
-                <div class="phone">ទំនាក់ទំនង៖ 099 800068 / 096 280 0068</div>
+                <div class="phone"><?php echo $getOPDPatient->IO_ID;?> ទំនាក់ទំនង៖ 099 800068 / 096 280 0068</div>
             </div>
             <div class="mrn-box">MRN&nbsp; <?php echo htmlspecialchars($patientInfo->patient_no, ENT_QUOTES, 'UTF-8'); ?></div>
         </header>
@@ -238,7 +238,7 @@
         <footer class="footer">
             <div class="signature">
                 <div class="signature-line"></div>
-                <div class="signature-caption"><span>គ្រូពេទ្យ</span><span>កាលបរិច្ឆេទ៖ <?php echo date('d / m / Y', strtotime($getOPDPatient->date_visit)); ?></span></div>
+                <div class="signature-caption"><span>គ្រូពេទ្យ <?php echo $getOPDPatient->con_doctor;?></span><span>កាលបរិច្ឆេទ៖ <?php echo date('d / m / Y', strtotime($getOPDPatient->date_visit)); ?></span></div>
             </div>
         </footer>
     </main>

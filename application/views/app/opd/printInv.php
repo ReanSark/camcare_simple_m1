@@ -128,9 +128,8 @@
 <div class="top-rule"></div>
 
 <section class="section">
-  <div class="section-title"><span>ព័ត៌មានអ្នកជំងឺ</span></div>
   <div class="field-grid">
-    <div class="field"><div class="field-label">ឈ្មោះពេញរបស់អ្នកជំងឺ</div><div class="field-line"><?php echo $patientInfo->name?></div></div>
+    <div class="field"><div class="field-label">ឈ្មោះអតិថិជន</div><div class="field-line"><?php echo $patientInfo->name?></div></div>
     <div class="field"><div class="field-label">លេខទូរស័ព្ទ</div><div class="field-line"><?php echo $patientInfo->phone_no?></div></div>
     <div class="field"><div class="field-label">អាសយដ្ឋាន (ខេត្ត/ក្រុង)</div><div class="field-line"><?php echo $patientInfo->province?></div></div>
   </div>
@@ -139,7 +138,7 @@
 <section class="section">
   <div class="patient-grid">
     <div class="field"><div class="field-label">លេខវិក្កយបត្រ</div><div class="field-line"><?php echo $headerInv->invoice_no?></div></div>
-    <div class="field"><div class="field-label">អត្រាប្តូរប្រាក់</div><div class="field-line"><?php echo ($exchangeRateDisplay !== null) ? '1 USD = ' . number_format($exchangeRateDisplay, 4) . ' KHR' : '—'; ?></div></div>
+    <div class="field"><div class="field-label">អត្រាប្តូរប្រាក់</div><div class="field-line"><?php echo ($exchangeRateDisplay !== null) ? '1 USD = ' . number_format($exchangeRateDisplay, 0) . ' KHR' : '—'; ?></div></div>
     <div class="field"><div class="field-label">កាលបរិច្ឆេទនៃសេវាកម្ម (ថ្ងៃ / ខែ / ឆ្នាំ)</div><div class="field-line"><?php echo date("d M Y", strtotime($headerInv->dDate));?></div></div>
   </div>
 </section>
@@ -205,14 +204,16 @@
         </div>
 
         <div>
-          $ <?php echo number_format($detailsInv->qty,4); ?>
+          <?php echo number_format($detailsInv->qty,2); ?>
         </div>
 
         <div>
           $ <?php echo number_format($detailsInv->rate,4); ?>
         </div>
 
-        <div></div>
+        <div>
+          <?php echo number_format($detailsInv->discount_percent,2); ?> %
+        </div>
 
         <div>
           $ <?php echo number_format($detailsInv->amount,4); ?>
@@ -268,7 +269,13 @@
 
 <div class="signatures">
   <!-- <div class="signature"><div><div>ហត្ថលេខារបស់អ្នកបង់ថ្លៃសេវា</div><div class="signature-line"></div></div><div class="signature-date">កាលបរិច្ឆេទ: ____ / ____ / ______</div></div> -->
-  <div class="signature"><div><div>ហត្ថលេខារបស់អ្នកទទួលប្រាក់</div><div class="signature-line"></div></div></div>
+  <div class="signature">
+    <div>
+      <div>ហត្ថលេខារបស់អ្នកទទួលប្រាក់</div>
+      <div class="signature-line"></div>
+      <div><?php echo $userInfo->firstname." ".$userInfo->lastname;?></div>
+    </div>
+  </div>
 </div>
 
 </div>

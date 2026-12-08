@@ -770,7 +770,7 @@ class Opd extends General{
 		$this->db->query("update patient_details_iop set nStatus = 'Discharged' where IO_ID = '".$iop_no."' and patient_no = '".$patient_no."'");
 		
 		
-		redirect(base_url().'app/opd/index/'.$iop_no.'/'.$patient_no);
+		redirect(base_url().'app/opd/index');
 	}
 	
 	public function discharge_summary(){

@@ -241,8 +241,8 @@
         <script src="<?php echo base_url();?>public/js/AdminLTE/app.js" type="text/javascript"></script>
         
          <!-- BDAY -->
-         <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
         <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
+        <?php $this->load->view("include/camcare_select"); ?>
         <script type="text/javascript">
             // When the document is ready
             $(document).ready(function () {
@@ -278,7 +278,7 @@
                                         <tr>
                                         	<td>Diagnosis <font color="#FF0000">*</font></td>
                                             <td>
-                                            <select name="diagnosis" id="diagnosis" style="width: 100%;" required class="form-control input-sm">
+                                            <select name="diagnosis" id="diagnosis" style="width: 100%;" required class="form-control input-sm camcare-select" data-placeholder="Search diagnosis...">
                                                             	<option value="">- Diagnosis -</option>
                                                             	<?php 
 																foreach($diagnosisList as $diagnosisList2){?>
