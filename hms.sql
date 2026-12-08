@@ -2249,11 +2249,11 @@ CREATE TABLE `system_option` (
 
 INSERT INTO `system_option` (`option_id`, `cCode`, `cValue`, `InActive`) VALUES
 (1, 'employee_no', 20, 0),
-(2, 'patient_no', 193, 0),
+(2, 'patient_no', 203, 0),
 (3, 'INPATIENTNO', 0, 0),
 (4, 'OUTPATIENTNO', 0, 0),
-(5, 'invoice_no', 200, 0),
-(6, 'receipt_no', 200, 0);
+(5, 'invoice_no', 216, 0),
+(6, 'receipt_no', 216, 0);
 
 -- --------------------------------------------------------
 
