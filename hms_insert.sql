@@ -200,7 +200,8 @@ INSERT INTO `bill_particular` (`particular_id`, `group_id`, `particular_name`, `
 (188, 9, 'Lid tumor removal', 'Ophthalmic Surgery', 300, 0),
 (189, 9, 'Ptosis correction', 'Ophthalmic Surgery', 500, 0),
 (190, 9, 'Squint surgery', 'Ophthalmic Surgery', 500, 0),
-(191, 10, 'Other Income', 'Other Income', 0, 0);
+(191, 10, 'Other Income', 'Other Income', 0, 0),
+(192, 3, 'ECG', 'ECG', 10, 0);
 INSERT INTO `ci_sessions` (`session_id`, `ip_address`, `user_agent`, `last_activity`, `user_data`) VALUES
 ('aaaa522c1e39d873bdea9947c8f66ce1', '127.0.0.1', 'Mozilla/5.0 (Windows NT 5.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/35.0.1916.153 Safari/537.36', 1403771284, '');
 INSERT INTO `company_info` (`company_name`, `company_address`, `company_contactNo`, `TIN`, `logo`) VALUES
