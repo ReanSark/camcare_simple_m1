@@ -276,6 +276,7 @@
          <!-- BDAY -->
          <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
         <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
+        <?php $this->load->view('include/camcare_select'); ?>
         <script type="text/javascript">
             // When the document is ready
             $(document).ready(function () {
@@ -338,7 +339,7 @@ xmlhttp.send();
                                         <tr>
                                         	<td>Category</td>
                                             <td>
-                                            				<select name="category" onChange="showDrugName(this.value);" id="category" class="form-control input-sm" style="width: 250px;" required>
+                                            				<select name="category" onChange="showDrugName(this.value);" id="category" class="form-control input-sm camcare-select" style="width: 250px;" required>
                                                             	<option value="">- Category Name -</option>
 																<?php 
 																foreach($medicineCategory as $medicineCategory){?>

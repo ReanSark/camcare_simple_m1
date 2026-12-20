@@ -241,6 +241,7 @@
          <!-- BDAY -->
          <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
         <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
+        <?php $this->load->view('include/camcare_select'); ?>
         <script type="text/javascript">
             // When the document is ready
             $(document).ready(function () {
@@ -277,7 +278,7 @@
                                         <tr>
                                         	<td>Complaints</td>
                                             <td>
-                                           <select name="complain" id="complain" style="width: 100%;" required class="form-control input-sm">
+                                           <select name="complain" id="complain" style="width: 100%;" required class="form-control input-sm camcare-select">
                                                             	<option value="">- Complaints -</option>
                                                             	<?php 
 																foreach($ComplainList as $ComplainList){?>
