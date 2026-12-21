@@ -1,6 +1,6 @@
- <script language="javascript">
+<script language="javascript">
     setTimeout(function timeru(){$('.alert').fadeOut(1000)}, 3000);
-   </script> 
+</script> 
 <header class="header" style="background: url('<?php echo base_url()?>public/img/new/header_bar_bg_01.jpg') repeat-x; background-size: 100% 100%; border-bottom:1px solid #CCC">
     <a href="#" class="logo">
         <!-- Add the class icon to your logo image or logo icon to add the margining -->
@@ -132,10 +132,6 @@
         </div>
     </nav>
 </header>
-
-
-
-
 
 <script type="text/javascript">
 function closeAd(id)
