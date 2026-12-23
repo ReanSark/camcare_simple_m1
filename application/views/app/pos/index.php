@@ -321,7 +321,6 @@
         <script src="<?php echo base_url();?>public/js/AdminLTE/app.js" type="text/javascript"></script>
         
          <!-- BDAY -->
-         <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
         <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
         <script type="text/javascript">
             // When the document is ready
@@ -654,7 +653,7 @@ $(document).ready(function(){
                             </div>
                            
                             <!-- / payment modal -->   
-        
+<?php $this->load->view("include/camcare_select"); ?>
          <!-- Modal -->
                             <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
                                 <div class="modal-dialog">
@@ -682,6 +681,10 @@ xmlhttp3.onreadystatechange=function()
     {
 	
     document.getElementById("showDrugListItem").innerHTML=xmlhttp3.responseText;
+
+    if (window.CamcareSelect) {
+        CamcareSelect.init(document.getElementById("showDrugListItem"));
+        }
     }
   }
   var supp;
@@ -731,6 +734,10 @@ xmlhttp.onreadystatechange=function()
     {
 	
     document.getElementById("showCategories").innerHTML=xmlhttp.responseText;
+
+    if (window.CamcareSelect) {
+        CamcareSelect.init(document.getElementById("showCategories"));
+        }
     }
   }
   var supp;
@@ -836,13 +843,13 @@ xmlhttp2.send();
                                             </td>
                                             <td>
                                             <span id="showCategories">
-                        					<select name="item" id="item" class="form-control input-sm" style="width: 100%;" required>
+                        					<select name="item" id="item" class="form-control input-sm camcare-select" style="width: 100%;" required>
                         						<option value="">- Particular Item -</option>
                         					</select>
                                             </span>
                                             
                                             <span id="showDrugListItem" style="display: none;">
-                        					<select name="item2" id="item2" class="form-control input-sm" style="width: 100%;" required>
+                        					<select name="item2" id="item2" class="form-control input-sm camcare-select" style="width: 100%;" required>
                         						<option value="">- Drug Name List -</option>
                         					</select>
                                             </span>

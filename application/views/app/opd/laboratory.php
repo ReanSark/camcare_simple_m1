@@ -210,7 +210,7 @@
                                         	<td>Paraclinical</td>
                                             <td>
                                            	<span id="showCategories">
-                        					<select name="item" id="item" class="form-control input-sm" style="width: 100%;" required>
+                        					<select name="item" id="item" class="form-control input-sm camcare-select" style="width: 100%;" required>
                         						<option value="">- Particular Item -</option>
                         					</select>
                                             </span>
@@ -293,8 +293,8 @@
         </script>
         
          <!-- DATE -->
-         <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
         <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
+        <?php $this->load->view('include/camcare_select'); ?>
         <script type="text/javascript">
             // When the document is ready
             $(document).ready(function () {
@@ -376,6 +376,10 @@ xmlhttp.onreadystatechange=function()
     {
 	
     document.getElementById("showCategories").innerHTML=xmlhttp.responseText;
+
+    if (window.CamcareSelect) {
+        CamcareSelect.init(document.getElementById("showCategories"));
+    }
     }
   }
   var supp;

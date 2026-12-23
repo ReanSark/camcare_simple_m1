@@ -181,7 +181,7 @@
         
         
         
-        
+
         <!-- Modal -->
                             <form method="post" action="<?php echo base_url()?>app/ipd/save_laboratory" onSubmit="return confirm('Are you sure you want to save?');">
                             <input type="hidden" name="opd_no" value="<?php echo $getOPDPatient->IO_ID?>">
@@ -212,7 +212,7 @@
                                         	<td>Paraclinical</td>
                                             <td>
                                            	<span id="showCategories">
-                        					<select name="item" id="item" class="form-control input-sm" style="width: 100%;" required>
+                        					<select name="item" id="item" class="form-control input-sm camcare-select" style="width: 100%;" required>
                         						<option value="">- Paricular Item -</option>
                         					</select>
                                             </span>
@@ -283,7 +283,7 @@
         <script src="<?php echo base_url();?>public/timepicker/js/plugins/timepicker/bootstrap-timepicker.min.js" type="text/javascript"></script>
         <!-- AdminLTE App -->
         <script src="<?php echo base_url();?>public/timepicker/js/AdminLTE/app.js" type="text/javascript"></script>
-        
+        <?php $this->load->view("include/camcare_select"); ?>
         <script type="text/javascript">
             $(function() {
 
@@ -295,7 +295,6 @@
         </script>
         
          <!-- DATE -->
-         <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
         <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
         <script type="text/javascript">
             // When the document is ready
@@ -378,6 +377,10 @@ xmlhttp.onreadystatechange=function()
     {
 	
     document.getElementById("showCategories").innerHTML=xmlhttp.responseText;
+
+    if (window.CamcareSelect) {
+        CamcareSelect.init(document.getElementById("showCategories"));
+        }
     }
   }
   var supp;
