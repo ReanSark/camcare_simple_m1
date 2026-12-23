@@ -168,6 +168,32 @@
                 </section><!-- /.content -->
             </aside><!-- /.right-side -->
         </div><!-- ./wrapper -->
+                
+         <script src="<?php echo base_url();?>public/js/jquery.min.js"></script>
+         <script src="<?php echo base_url();?>public/js/bootstrap.min.js" type="text/javascript"></script>     
+        <script src="<?php echo base_url();?>public/js/AdminLTE/app.js" type="text/javascript"></script>
+        
+         <!-- BDAY -->
+        <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
+        
+        <script type="text/javascript">
+            // When the document is ready
+            $(document).ready(function () {
+                
+                $('#cFrom').datepicker({
+                    //format: "dd/mm/yyyy"
+					format: "yyyy-mm-dd"
+                });  
+				
+				$('#cTo').datepicker({
+                    //format: "dd/mm/yyyy"
+					format: "yyyy-mm-dd"
+                });  
+            
+            });
+        </script>
+        <!-- END BDAY -->
+         <?php $this->load->view("include/camcare_select"); ?>
         <!-- Modal -->
                             <form method="post" action="<?php echo base_url()?>app/ipd/save_diagnosis" onSubmit="return confirm('Are you sure you want to save?');">
                             <input type="hidden" name="opd_no" value="<?php echo $getOPDPatient->IO_ID?>">
@@ -179,18 +205,13 @@
                                             <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
                                             <h4 class="modal-title" id="myModalLabel">Diagnosis</h4>
                                         </div>
-
-
-
                                         <div class="modal-body">
                                         <table class="table table-hover">
                                         <tbody>
-
-
                                         <tr>
                                         	<td>Diagnosis</td>
                                             <td>
-                                            <select name="diagnosis" id="diagnosis" style="width: 100%;" required class="form-control input-sm">
+                                            <select name="diagnosis" id="diagnosis" style="width: 100%;" required class="form-control input-sm camcare-select" data-placeholder="Search diagnosis...">
                                                             	<option value="">- Diagnosis -</option>
                                                             	<?php 
 																foreach($diagnosisList as $diagnosisList2){?>
@@ -220,30 +241,6 @@
                                 <!-- /.modal-dialog -->
                             </div>
                             </form>
-                            <!-- /.modal -->        
-         <script src="<?php echo base_url();?>public/js/jquery.min.js"></script>
-         <script src="<?php echo base_url();?>public/js/bootstrap.min.js" type="text/javascript"></script>     
-        <script src="<?php echo base_url();?>public/js/AdminLTE/app.js" type="text/javascript"></script>
-        
-         <!-- BDAY -->
-         <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
-        <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
-        <script type="text/javascript">
-            // When the document is ready
-            $(document).ready(function () {
-                
-                $('#cFrom').datepicker({
-                    //format: "dd/mm/yyyy"
-					format: "yyyy-mm-dd"
-                });  
-				
-				$('#cTo').datepicker({
-                    //format: "dd/mm/yyyy"
-					format: "yyyy-mm-dd"
-                });  
-            
-            });
-        </script>
-        <!-- END BDAY -->
+                            <!-- /.modal -->
     </body>
 </html>
