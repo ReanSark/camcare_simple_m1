@@ -7,10 +7,7 @@
 
 	  <meta property="og:site_name" content="Hospital Management System Free Trial Demo">
 	  <meta property="og:title" content="Camcare Clinic">
-	  <meta property="og:description" content="Live Demo Hospital Management System,HMS is designed for medical practitioners and health-related institutions to assistant them in storing and keeping track of all correlated information such as patient medical records, admission/discharge reports, pharmaceutical management, billing and report generation and more.">
 	  <meta property="og:type" content="website">
-	  <meta property="og:image" content="http://hms-demo.jaysonsarino.com/public/img/new/hms_logo.png"><!-- link to image for socio -->
-	  <meta property="og:url" content="http://hms-demo.jaysonsarino.com/">
     
 	<link href="<?php echo base_url()?>public/login/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
 	<link href="<?php echo base_url()?>public/login/css/bootstrap-responsive.min.css" rel="stylesheet" type="text/css" />
@@ -20,11 +17,6 @@
 	    
 	<link href="<?php echo base_url()?>public/login/css/style.css" rel="stylesheet" type="text/css">
 	<link href="<?php echo base_url()?>public/login/css/pages/signin.css" rel="stylesheet" type="text/css">
-
-
-
-
-
 
 <body bgcolor="#FFFFFF">
 	<script src="<?php echo base_url()?>public/login/js/jquery-1.7.2.min.js"></script>
