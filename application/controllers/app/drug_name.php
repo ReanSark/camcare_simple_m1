@@ -36,16 +36,20 @@ class Drug_name extends General{
 	
 	public function drug_master($offset = 0){
 		$uri_segment = 4;
-		$offset = $this->uri->segment($uri_segment);
+		$offset = max(0, (int) $this->uri->segment($uri_segment));
+		$search = $this->input->get('search');
+		$search = is_string($search) ? trim($search) : '';
+		$this->data['search'] = $search;
 		
-		$drug_name = $this->drug_name_model->getAll($this->limit, $offset);
+		$drug_name = $this->drug_name_model->getAll($this->limit, $offset, $search);
 		
 		$config['base_url'] = base_url().'app/drug_name/index/';
- 		$config['total_rows'] = $this->drug_name_model->count_all();
+ 		$config['total_rows'] = $this->drug_name_model->count_all($search);
  		$config['per_page'] = $this->limit;
 		
 		
 		$config['uri_segment'] = $uri_segment;
+		$config['reuse_query_string'] = TRUE;
 		$config['full_tag_open'] = '<ul class="pagination pagination no-margin pull-right">';
 		$config['full_tag_close'] = '</ul><!--pagination-->';
 

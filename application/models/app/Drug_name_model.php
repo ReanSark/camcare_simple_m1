@@ -6,53 +6,34 @@ class Drug_name_model extends CI_Model{
 		parent::__construct();	
 	}
 	
-	public function getAll($limit = 10, $offset = 0){
-		$this->db->select("
-				A.drug_id,
-				A.drug_name,
-				D.med_category_name,
-				B.cValue as 'cType',
-				A.nPrice,
-				A.drug_desc
-		");
-		$this->db->order_by('A.drug_name','asc');
-		$where = "(
-				A.drug_name like '%".$this->input->post('search')."%' or 
-				A.drug_desc like '%".$this->input->post('search')."%' or 
-				D.med_category_name like '%".$this->input->post('search')."%'
-				) 
-				and A.InActive = 0";
-		$this->db->where($where);
-		$this->db->join("system_parameters B","B.param_id = A.cType","left outer");
-		$this->db->join("system_parameters C","C.param_id = A.uom","left outer");
-		$this->db->join("medicine_category D","D.cat_id = A.med_cat_id","left outer");
+	private function apply_search($search){
+		$this->db->where('A.InActive', 0);
+		if ($search !== '') {
+			$this->db->group_start();
+			$this->db->like('A.drug_name', $search);
+			$this->db->or_like('A.drug_desc', $search);
+			$this->db->or_like('D.med_category_name', $search);
+			$this->db->group_end();
+		}
+		$this->db->join("system_parameters B", "B.param_id = A.cType", "left outer");
+		$this->db->join("system_parameters C", "C.param_id = A.uom", "left outer");
+		$this->db->join("medicine_category D", "D.cat_id = A.med_cat_id", "left outer");
+	}
+
+	public function getAll($limit = 10, $offset = 0, $search = ''){
+		$this->db->select("A.drug_id, A.drug_name, D.med_category_name, B.cValue as cType, A.nPrice, A.drug_desc");
+		$this->apply_search($search);
+		$this->db->order_by('A.drug_name', 'asc');
+		$this->db->order_by('A.drug_id', 'asc');
 		$query = $this->db->get("medicine_drug_name A", $limit, $offset);
 		return $query->result();
 	}
-	
-	public function count_all(){
-		$this->db->select("
-				A.drug_name,
-				D.med_category_name,
-				B.cValue,
-				A.nPrice,
-				A.drug_desc
-		");
-		$this->db->order_by('A.drug_name','asc');
-		$where = "(
-				A.drug_name like '%".$this->input->post('search')."%' or 
-				A.drug_desc like '%".$this->input->post('search')."%' or 
-				D.med_category_name like '%".$this->input->post('search')."%'
-				) 
-				and A.InActive = 0";
-		$this->db->where($where);
-		$this->db->join("system_parameters B","B.param_id = A.cType","left outer");
-		$this->db->join("system_parameters C","C.param_id = A.uom","left outer");
-		$this->db->join("medicine_category D","D.cat_id = A.med_cat_id","left outer");
-		$query = $this->db->get("medicine_drug_name A");
-		return $query->num_rows();
+
+	public function count_all($search = ''){
+		$this->apply_search($search);
+		return $this->db->count_all_results("medicine_drug_name A");
 	}
-	
+
 	public function getType(){
 		$this->db->where(array(
 			'cCode'		=>		'type_medicine',

@@ -46,15 +46,15 @@
                  	<div class="col-md-12">
                     
                     	 <div class="box">
-                         		<form class="form-search" method="post" action="<?php echo base_url();?>app/drug_name">
+                         		<form class="form-search" method="get" action="<?php echo base_url();?>app/drug_name/index/">
                          		<div class="box-header">
                                     <h3 class="box-title"><a href="<?php echo base_url();?>app/drug_name/add" class="btn btn-primary"><i class="fa fa-plus"></i> Add New</a></h3>
                                     
                                     <div class="box-tools">
                                         <div class="input-group">
-                                            <input type="text" name="search" id="search" class="form-control input-sm pull-right" style="width: 150px;" placeholder="Search"/>
+                                            <input type="text" name="search" id="search" class="form-control input-sm pull-right" style="width: 150px;" placeholder="Search" value="<?php echo html_escape($search); ?>"/>
                                             <div class="input-group-btn">
-                                                <button class="btn btn-sm btn-default" name="btnSearch" id="btnSearch" type="submit"><i class="fa fa-search"></i></button>
+                                                <button class="btn btn-sm btn-default" id="btnSearch" type="submit"><i class="fa fa-search"></i></button>
                                             </div>
                                         </div>
                                     </div>
