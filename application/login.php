@@ -49,9 +49,8 @@
 					<center><iframe width="560" height="315" src="https://www.youtube.com/embed/RiPYOC7o1sg?autoplay=1" frameborder="0" allowfullscreen></iframe></center>
 					<br>
 					For more information and inquiry feel free to contact me<br>
-					Email address: jasonsarino27@gmail.com<br>
-					Webdite: <a href="http://www.jaysonsarino.com" target="_blank">www.jaysonsarino.com</a><br>
-					Skype: jasonsarino27<br><br><br><br><br>
+					Email address:<br>
+					Webdite: <br><br><br><br><br>
 				</div>
 
 			</td>
@@ -146,17 +145,6 @@
 
 </div>
 
-	<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<!-- Hospital Management System -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-3182624105910612"
-     data-ad-slot="3101991489"
-     data-ad-format="auto"></ins>
-<script>
-(adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-
 
 
 <script src="<?php echo base_url()?>public/login/js/bootstrap.js"></script>
@@ -170,63 +158,9 @@
 	</body>
 </html>
 
-<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<script>
-  (adsbygoogle = window.adsbygoogle || []).push({
-    google_ad_client: "ca-pub-3445331119423630",
-    enable_page_level_ads: true
-  });
-</script>
 </head>
 
-<div style="position:fixed; bottom: 0; right: 0; width: 67%; border: 2px solid #CCC; top:200px; z-index:1001; background-color: #FFF; display:none;" id="ad2">
-    <span style="right: 0; position: fixed; cursor: pointer; z-index:1002" onclick="closeAd('ad2')" >CLOSE</span>
-    <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<!-- Payroll Management System -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-3182624105910612"
-     data-ad-slot="4635770289"
-     data-ad-format="auto"></ins>
-<script>
-(adsbygoogle = window.adsbygoogle || []).push({});
-</script>
 
-
-<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<!-- Hospital Management System -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-3182624105910612"
-     data-ad-slot="3101991489"
-     data-ad-format="auto"></ins>
-<script>
-(adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-
-
-<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<!-- Grading System -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-3182624105910612"
-     data-ad-slot="6132191885"
-     data-ad-format="auto"></ins>
-<script>
-(adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-
-<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<!-- HMS Website -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-3182624105910612"
-     data-ad-slot="1562391480"
-     data-ad-format="auto"></ins>
-<script>
-(adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-</div>
 <script type="text/javascript">
     google_ad_client = "ca-pub-3445331119423630";
     google_ad_slot = "6155193905";
