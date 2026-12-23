@@ -180,7 +180,7 @@
                                 	<td width="79%"><textarea name="physical_exam_findings" id="physical_exam_findings" class="form-control input-sm" style="width: 60%;" rows="3"><?php echo $physical_exam_findings?></textarea></td>
                                 </tr>
                                 <tr>
-                                	<td width="21%" valign="top">Course in the Ward</td>
+                                	<td width="21%" valign="top">Follow Up</td>
                                 	<td width="79%"><textarea name="course_ward" id="course_ward" class="form-control input-sm" style="width: 60%;" rows="3"><?php echo $course_ward?></textarea></td>
                                 </tr>
                                 <tr>
