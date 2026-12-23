@@ -176,106 +176,189 @@ class Opd extends General{
 	
 	
 	public function index($offset = 0){
-				 
-		// user restriction function
+		// Preserve the existing OPD Enquiry page permission.
 		$this->session->set_userdata('page_name','opd_enquiry');
 		$page_id = $this->general_model->getPageID();
 		$userRole = $this->general_model->getUserLoggedIn($this->session->userdata('username'));
 		if(General::has_rights_to_access($page_id->page_id,$userRole->user_role) == FALSE){
 			redirect(base_url().'access_denied');
 		}
-		// end of user restriction function		
-		 
+
 		$this->session->set_userdata(array(
-				 'tab'			=>		'patient',
-				 'module'		=>		'',
-				 'subtab'		=>		'opd',
-				 'submodule'	=>		'opd_master'));	
-		
-		//set session in textfield to paginate the table		 
-		$this->session->set_userdata(array(
-			'search_opd_master'			=>		$this->input->post('search'),
-			'search_opd_From'			=>		$this->input->post('cFrom'),
-			'search_opd_cTo'			=>		$this->input->post('cTo'),
-			'search_opd_department'		=>		$this->input->post('department'),
-			'search_opd_doctor'			=>		$this->input->post('doctor')
+			'tab' => 'patient',
+			'module' => '',
+			'subtab' => 'opd',
+			'submodule' => 'opd_master'
 		));
 
+		$today = new DateTimeImmutable('today', new DateTimeZone('Asia/Phnom_Penh'));
+		$todayDate = $today->format('Y-m-d');
+		$filterError = '';
+		$filters = array();
+		$defaults = array(
+			'search' => '',
+			'cFrom' => $todayDate,
+			'cTo' => $todayDate,
+			'department' => '',
+			'doctor' => '',
+			'status' => '',
+			'per_page' => '20'
+		);
+
+		// Read only scalar GET values. Empty dates are intentional (All Dates).
+		foreach ($defaults as $key => $default) {
+			$value = $this->input->get($key);
+			if ($value === NULL) {
+				$filters[$key] = $default;
+			} elseif (!is_string($value)) {
+				$filters[$key] = $default;
+				$filterError = 'Invalid search filter. Please check your selections.';
+			} else {
+				$filters[$key] = trim($value);
+			}
+		}
+
+		if (!in_array($filters['status'], array('', 'Pending', 'Discharged'), TRUE)) {
+			$filters['status'] = '';
+			$filterError = 'Please select a valid visit status.';
+		}
+		if (!in_array($filters['per_page'], array('10', '20', '50', '100'), TRUE)) {
+			$filters['per_page'] = '20';
+		}
+		$perPage = (int) $filters['per_page'];
+
+		// Either both dates are empty, or both must be valid and in order.
+		// Do not run an unfiltered query for an invalid date range.
+		if ($filters['cFrom'] !== '' || $filters['cTo'] !== '') {
+			if (!$this->validEnquiryDate($filters['cFrom']) || !$this->validEnquiryDate($filters['cTo'])) {
+				$filterError = 'Please enter both valid dates, or choose All Dates.';
+			} elseif ($filters['cFrom'] > $filters['cTo']) {
+				$filterError = 'From Date must be on or before To Date.';
+			}
+		}
+
+		// Retain legacy session keys for any existing integrations, but
+		// do not use the session as the source of search or pagination state.
+		$this->session->set_userdata(array(
+			'search_opd_master' => $filters['search'],
+			'search_opd_From' => $filters['cFrom'],
+			'search_opd_cTo' => $filters['cTo'],
+			'search_opd_department' => $filters['department'],
+			'search_opd_doctor' => $filters['doctor']
+		));
 
 		$uri_segment = 4;
-		$offset = $this->uri->segment($uri_segment);
-		
-		$patient = $this->opd_model->getAll($this->limit, $offset);
-		
-		$config['base_url'] = base_url().'app/opd/index/';
- 		$config['total_rows'] = $this->opd_model->count_all();
- 		$config['per_page'] = $this->limit;
-		
-		
-		$config['uri_segment'] = $uri_segment;
-		$config['full_tag_open'] = '<ul class="pagination pagination no-margin pull-right">';
-		$config['full_tag_close'] = '</ul><!--pagination-->';
+		$rawOffset = (string) $this->uri->segment($uri_segment, '0');
+		$offset = ctype_digit($rawOffset) ? (int) $rawOffset : 0;
+		$totalRows = 0;
+		$patients = array();
+		$this->data['pagination'] = '';
 
-		$config['first_link'] = '&laquo; First';
-		$config['first_tag_open'] = '<li class="prev page">';
-		$config['first_tag_close'] = '</li>';
+		// Use the normalized filters in every page link, including First.
+		// This also pins the dates when a user initially opens today's list.
+		$queryString = '?' . http_build_query($filters, '', '&', PHP_QUERY_RFC3986);
+		$listUrl = base_url().'app/opd/index';
 
-		$config['last_link'] = 'Last &raquo;';
-		$config['last_tag_open'] = '<li class="next page">';
-		$config['last_tag_close'] = '</li>';
+		if ($filterError === '') {
+			$totalRows = (int) $this->opd_model->count_all($filters);
+			$lastOffset = $totalRows > 0 ? (int) floor(($totalRows - 1) / $perPage) * $perPage : 0;
+			$offset = (int) floor(min($offset, $lastOffset) / $perPage) * $perPage;
 
-		$config['next_link'] = 'Next &rarr;';
-		$config['next_tag_open'] = '<li class="next page">';
-		$config['next_tag_close'] = '</li>';
+			// Correct stale or invalid offsets, keeping the current filters.
+			if ($rawOffset !== (string) $offset) {
+				redirect($listUrl.($offset > 0 ? '/'.$offset : '').$queryString);
+				return;
+			}
 
-		$config['prev_link'] = '&larr; Previous';
-		$config['prev_tag_open'] = '<li class="prev page">';
-		$config['prev_tag_close'] = '</li>';
+			$patients = $this->opd_model->getAll($perPage, $offset, $filters);
 
-		$config['cur_tag_open'] = '<li class="active"><a href="">';
-		$config['cur_tag_close'] = '</a></li>';
+			$config['base_url'] = $listUrl.'/';
+			$config['first_url'] = $listUrl.$queryString;
+			$config['suffix'] = $queryString;
+			$config['reuse_query_string'] = FALSE;
+			$config['total_rows'] = $totalRows;
+			$config['per_page'] = $perPage;
+			$config['uri_segment'] = $uri_segment;
+			$config['use_page_numbers'] = FALSE;
+			$config['cur_page'] = $offset;
+			$config['full_tag_open'] = '<ul class="pagination no-margin">';
+			$config['full_tag_close'] = '</ul>';
+			$config['first_link'] = '&laquo; First';
+			$config['first_tag_open'] = '<li class="prev page">';
+			$config['first_tag_close'] = '</li>';
+			$config['last_link'] = 'Last &raquo;';
+			$config['last_tag_open'] = '<li class="next page">';
+			$config['last_tag_close'] = '</li>';
+			$config['next_link'] = 'Next &rarr;';
+			$config['next_tag_open'] = '<li class="next page">';
+			$config['next_tag_close'] = '</li>';
+			$config['prev_link'] = '&larr; Previous';
+			$config['prev_tag_open'] = '<li class="prev page">';
+			$config['prev_tag_close'] = '</li>';
+			$config['cur_tag_open'] = '<li class="active"><a aria-current="page">';
+			$config['cur_tag_close'] = '</a></li>';
+			$config['num_tag_open'] = '<li class="page">';
+			$config['num_tag_close'] = '</li>';
 
-		$config['num_tag_open'] = '<li class="page">';
-		$config['num_tag_close'] = '</li>';
-		
-		$this->pagination->initialize($config);
-		$this->data['pagination'] = $this->pagination->create_links();
-	
+			$this->pagination->initialize($config);
+			$this->data['pagination'] = $this->pagination->create_links();
+		}
+
 		$tmpl = array('table_open' => '<table class="table table-hover table-striped">');
-        $this->table->set_template($tmpl);
+		$this->table->set_template($tmpl);
 		$this->table->set_empty("&nbsp;");
-		$this->table->set_heading('OPD No','Patient No','Patient Name','Age','Visit Date Time','Department','Consultant Doctor','Status','');
-		$i = 0 + $offset;
-		
-		
-		foreach ($patient as $patient)
-		{	
-				if($patient->nStatus == "Pending"){ 
-					$nStatus = "Checked In";
-					$discharge = anchor('app/opd/discharge/'.$patient->IO_ID.'/'.$patient->patient_no,'Discharge',array('class'=>'delete','onclick'=>"return confirm('Are you sure want to discharge patient?')"));
-				}else{ 
-					$nStatus = "Discharged";
-					$discharge = "Discharged";
-				}
-				
-				$this->table->add_row( 
-									$patient->IO_ID,
-									$patient->patient_no,
-									$patient->name, 
-									$patient->age, 
-									date('M d, Y',strtotime($patient->date_visit))." ".date('H:i:s',strtotime($patient->time_visit)), 
-									$patient->dept_name, 
-									$patient->doctor,
-									$nStatus,
-									$discharge
+		$this->table->set_heading('OPD No','Patient No','Patient Name','Age','Visit Date Time','Department','Consultant Doctor','Status','Action');
+
+		foreach ($patients as $patient) {
+			if ($patient->nStatus === 'Pending') {
+				$nStatus = '<span class="label label-success">Checked In</span>';
+				$discharge = anchor('app/opd/discharge/'.$patient->IO_ID.'/'.$patient->patient_no,'Discharge',array('class'=>'delete','onclick'=>"return confirm('Are you sure want to discharge patient?')"));
+			} elseif ($patient->nStatus === 'Discharged') {
+				$nStatus = '<span class="label label-default">Discharged</span>';
+				$discharge = 'Discharged';
+			} else {
+				$nStatus = '<span class="label label-warning">'.html_escape((string) $patient->nStatus).'</span>';
+				$discharge = '';
+			}
+
+			$this->table->add_row(
+				html_escape((string) $patient->IO_ID),
+				html_escape((string) $patient->patient_no),
+				html_escape((string) $patient->name),
+				html_escape((string) $patient->age),
+				html_escape(date('M d, Y',strtotime($patient->date_visit)).' '.date('H:i:s',strtotime($patient->time_visit))),
+				html_escape((string) $patient->dept_name),
+				html_escape((string) $patient->doctor),
+				$nStatus,
+				$discharge
 			);
 		}
+
+		$this->data['filters'] = $filters;
+		$this->data['filterError'] = $filterError;
+		$this->data['datePresets'] = array(
+			'Today' => array($todayDate, $todayDate),
+			'Yesterday' => array($today->modify('-1 day')->format('Y-m-d'), $today->modify('-1 day')->format('Y-m-d')),
+			'Last 7 Days' => array($today->modify('-6 days')->format('Y-m-d'), $todayDate),
+			'This Month' => array($today->modify('first day of this month')->format('Y-m-d'), $today->modify('last day of this month')->format('Y-m-d')),
+			'All Dates' => array('', '')
+		);
+		$this->data['totalRows'] = $totalRows;
+		$this->data['firstRow'] = count($patients) > 0 ? $offset + 1 : 0;
+		$this->data['lastRow'] = count($patients) > 0 ? $offset + count($patients) : 0;
 		$this->data['message'] = $this->session->flashdata('message');
 		$this->data['table'] = $this->table->generate();
-
-		$this->load->view('app/opd/index',$this->data);	
+		$this->load->view('app/opd/index',$this->data);
 	}
-	
+
+	private function validEnquiryDate($value){
+		if (!preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $value)) {
+			return FALSE;
+		}
+		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+		return $date !== FALSE && $date->format('Y-m-d') === $value && (int) $date->format('Y') >= 1000;
+	}
+
 	public function validate_opd(){
 		if($this->opd_model->validate_opd()){
 			$this->form_validation->set_message("validate_opd","OPD Patient Already Exists.");

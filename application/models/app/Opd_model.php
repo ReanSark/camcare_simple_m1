@@ -6,103 +6,82 @@ class Opd_model extends CI_Model{
 		parent::__construct();	
 	}
 	
-	public function getAll($limit = 10, $offset = 0){
-		if($this->input->post("cFrom") == ""){
-			$cFrom = date("Y-m-d");	
-		}else{
-			$cFrom = $this->input->post("cFrom");
+	// One shared query for the result list and the pagination count.
+	// Values are passed through Query Builder rather than interpolated SQL.
+	private function applyEnquiryFilters(array $filters){
+		$today = date('Y-m-d');
+		$filters = array_merge(array(
+			'search' => '',
+			'cFrom' => $today,
+			'cTo' => $today,
+			'department' => '',
+			'doctor' => '',
+			'status' => ''
+		), $filters);
+
+		$this->db->join("patient_personal_info B", "B.patient_no = A.patient_no", "left");
+		$this->db->join("system_parameters C", "C.param_id = B.title", "left");
+		$this->db->join("department D", "D.department_id = A.department_id", "left");
+		$this->db->join("users E", "E.user_id = A.doctor_id", "left");
+		$this->db->join("system_parameters F", "F.param_id = E.title", "left");
+		$this->db->where('A.patient_type', 'OPD');
+		$this->db->where('A.InActive', 0);
+
+		if ($filters['cFrom'] !== '') {
+			$this->db->where('A.date_visit >=', $filters['cFrom']);
 		}
-		
-		if($this->input->post("cTo") == ""){
-			$cTo = date("Y-m-d");	
-		}else{
-			$cTo = $this->input->post("cTo");
+		if ($filters['cTo'] !== '') {
+			$this->db->where('A.date_visit <=', $filters['cTo']);
 		}
-		
+		if ($filters['department'] !== '') {
+			$this->db->where('A.department_id', $filters['department']);
+		}
+		if ($filters['doctor'] !== '') {
+			$this->db->where('A.doctor_id', $filters['doctor']);
+		}
+		if (in_array($filters['status'], array('Pending', 'Discharged'), TRUE)) {
+			$this->db->where('A.nStatus', $filters['status']);
+		}
+
+		// Every word must match at least one field, allowing full names
+		// in either order as well as partial names and patient/OPD numbers.
+		$words = preg_split('/\s+/', trim($filters['search']), -1, PREG_SPLIT_NO_EMPTY);
+		foreach ($words as $word) {
+			$this->db->group_start();
+			$this->db->like('A.IO_ID', $word);
+			$this->db->or_like('A.patient_no', $word);
+			$this->db->or_like('B.firstname', $word);
+			$this->db->or_like('B.middlename', $word);
+			$this->db->or_like('B.lastname', $word);
+			$this->db->group_end();
+		}
+	}
+
+	public function getAll($limit = 20, $offset = 0, array $filters = array()){
 		$this->db->select("
 			A.IO_ID,
-			B.patient_no,
-			concat(C.cValue,' ',B.firstname,' ',B.middlename,' ',B.lastname) as 'name',
+			A.patient_no,
+			CONCAT_WS(' ', NULLIF(C.cValue,''), NULLIF(B.firstname,''), NULLIF(B.middlename,''), NULLIF(B.lastname,'')) AS name,
 			B.age,
 			A.date_visit,
 			A.time_visit,
 			D.dept_name,
-			D.dept_name,
-			concat(F.cValue,' ',E.firstname,' ',E.middlename,' ',E.lastname) as 'doctor',
-			A.nStatus,
-			",false);
-		$where = "(
-				B.lastname like '%".$this->input->post("search")."%' or 
-				B.firstname like '%".$this->input->post("search")."%' or 
-				B.patient_no like '%".$this->input->post("search")."%' or 
-				A.IO_ID like '%".$this->input->post("search")."%'
-				) 
-				and A.department_id like '%".$this->input->post("department")."%' 
-				and E.user_id like '%".$this->input->post("doctor")."%' 
-				and A.date_visit between '".$cFrom."' and '".$cTo."'  
-				and A.patient_type = 'OPD' 
-				and A.InActive = 0";
-		$this->db->where($where);
-		$this->db->order_by('B.patient_no','asc');
-		$this->db->join("patient_personal_info B","B.patient_no = A.patient_no","left outer");
-		$this->db->join("system_parameters C","C.param_id = B.title","left outer");
-		$this->db->join("department D","D.department_id = A.department_id","left outer");
-		$this->db->join("users E","E.user_id = A.doctor_id","left outer");
-		$this->db->join("system_parameters F","F.param_id = E.title","left outer");
-		$query = $this->db->get("patient_details_iop A", $limit, $offset);
+			CONCAT_WS(' ', NULLIF(F.cValue,''), NULLIF(E.firstname,''), NULLIF(E.middlename,''), NULLIF(E.lastname,'')) AS doctor,
+			A.nStatus
+		", FALSE);
+		$this->applyEnquiryFilters($filters);
+		$this->db->order_by('A.date_visit', 'DESC');
+		$this->db->order_by('A.time_visit', 'DESC');
+		$this->db->order_by('A.IO_ID', 'DESC');
+		$query = $this->db->get("patient_details_iop A", (int) $limit, (int) $offset);
 		return $query->result();
 	}
-	
-	public function count_all(){
-		if($this->input->post("cFrom") == ""){
-			$cFrom = date("Y-m-d");	
-		}else{
-			$cFrom = $this->input->post("cFrom");
-		}
-		
-		if($this->input->post("cTo") == ""){
-			$cTo = date("Y-m-d");	
-		}else{
-			$cTo = $this->input->post("cTo");
-		}
-		
-		$this->db->select("
-			A.IO_ID,
-			B.patient_no,
-			concat(C.cValue,' ',B.firstname,' ',B.middlename,' ',B.lastname) as 'name',
-			B.age,
-			A.date_visit,
-			A.time_visit,
-			D.dept_name,
-			D.dept_name,
-			concat(F.cValue,' ',E.firstname,' ',E.middlename,' ',E.lastname) as 'doctor',
-			",false);
-		$where = "(
-				B.lastname like '%".$this->input->post("search")."%' or 
-				B.firstname like '%".$this->input->post("search")."%' or 
-				B.patient_no like '%".$this->input->post("search")."%' or 
-				A.IO_ID like '%".$this->input->post("search")."%'
-				) 
-				and A.department_id like '%".$this->input->post("department")."%' 
-				and E.user_id like '%".$this->input->post("doctor")."%' 
-				and A.date_visit between '".$cFrom."' and '".$cTo."'  
-				and A.patient_type = 'OPD' 
-				and A.InActive = 0";
-		$this->db->where($where);
-		$this->db->order_by('B.lastname','asc');
-		$this->db->join("patient_personal_info B","B.patient_no = A.patient_no","left outer");
-		$this->db->join("system_parameters C","C.param_id = B.title","left outer");
-		$this->db->join("department D","D.department_id = A.department_id","left outer");
-		$this->db->join("users E","E.user_id = A.doctor_id","left outer");
-		$this->db->join("system_parameters F","F.param_id = E.title","left outer");
-		$query = $this->db->get("patient_details_iop A");
-		return $query->num_rows();
+
+	public function count_all(array $filters = array()){
+		$this->applyEnquiryFilters($filters);
+		return $this->db->count_all_results("patient_details_iop A");
 	}
-	
-	
-	
-	
-	
+
 	public function getAll_search($limit = 10, $offset = 0){
 		$this->db->select("
 			A.patient_no,
@@ -174,7 +153,7 @@ class Opd_model extends CI_Model{
 			'patient_no'				=>		$this->input->post('patient_no'),
 			'patient_type'				=>		'OPD',
 			'date_visit'				=>		date('Y-m-d'),
-			'time_visit'				=>		date('h:i:s'),
+			'time_visit'				=>		date('H:i:s'),
 			'doctor_id'					=>		$this->input->post('doctor'),
 			'refferal_doctor'			=>		$this->input->post('refdoctor'),
 			'room_id'					=>		0,
