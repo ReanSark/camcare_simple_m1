@@ -41,8 +41,6 @@
 				
                 <!-- Main content -->
                 <section class="content">
-                 
-                 
                  <div class="row">
                  	<div class="col-md-12">
                     
@@ -59,7 +57,7 @@
                                 
                                 		<div class="form-group">
                                             <label for="exampleInputEmail1">Category Name</label>
-                                            <select name="category" id="category" class="form-control input-sm" style="width: 250px;" required>
+                                            <select name="category" id="category" class="form-control input-sm camcare-select" style="width: 250px;" required>
                                                             	<option value="">- Category Name -</option>
 																<?php 
 																foreach($category as $category){?>
@@ -138,6 +136,6 @@
          <script src="<?php echo base_url();?>public/js/jquery.min.js"></script>
          <script src="<?php echo base_url();?>public/js/bootstrap.min.js" type="text/javascript"></script>     
         <script src="<?php echo base_url();?>public/js/AdminLTE/app.js" type="text/javascript"></script>
-        
+        <?php $this->load->view('include/camcare_select'); ?>
     </body>
 </html>
