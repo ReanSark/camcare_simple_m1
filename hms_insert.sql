@@ -1433,11 +1433,11 @@ INSERT INTO `room_master` (`room_master_id`, `category_id`, `room_name`, `floor`
 (17, 8, 'Pharmacy Room', 1, 00.00, 0);
 INSERT INTO `system_option` (`option_id`, `cCode`, `cValue`, `InActive`) VALUES
 (1, 'employee_no', 20, 0),
-(2, 'patient_no', 193, 0),
+(2, 'patient_no', 245, 0),
 (3, 'INPATIENTNO', 0, 0),
 (4, 'OUTPATIENTNO', 0, 0),
-(5, 'invoice_no', 200, 0),
-(6, 'receipt_no', 200, 0);
+(5, 'invoice_no', 297, 0),
+(6, 'receipt_no', 297, 0);
 INSERT INTO `system_parameters` (`param_id`, `cCode`, `cValue`, `cDesc`, `InActive`) VALUES
 (1, 'gender', 'Male', '', 0),
 (2, 'gender', 'Female', '', 0),
