@@ -29,8 +29,8 @@
 	});
     </script>
  
-<!-- <div style="background: #FFFFFF url('<?php echo base_url()?>public/company_logo/camcare-color-secondary-landscape.png'); 
-    background-position: center; background-size:cover; "> -->
+<div style="background: #FFFFFF url('<?php echo base_url()?>public/company_logo/camcare-color-favicon.png'); 
+    background-position: center; background-size:cover; ">
 	
 <br /><br /><br /><br /><br /><br /><br />
 	<div class="row">
@@ -79,7 +79,7 @@
 								<button class="button btn btn-primary btn-large">Log In</button>
 							</div> <!-- .actions -->
 						</form>
-						<p>Official Version 1.2 - Updated 7 December 2026</p>
+						<p>Official Version 1.3 - Updated 24 December 2026</p>
 						
 					</div> <!-- /content -->
 					
