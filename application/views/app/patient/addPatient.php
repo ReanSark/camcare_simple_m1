@@ -261,9 +261,9 @@
                                                     	<td colspan="2"></td>
                                                     </tr>
                                                     <tr>
-                                                    	<td width="14%">Address1</td>
+                                                    	<td width="14%">Address1 <font color="#FF0000">*</font></td>
                                                         <td width="86%">
-                                                        <?php echo form_input('noofhouse',set_value('noofhouse'),'id="noofhouse" class="form-control input-sm" placeholder="Address1" style="width: 250px;"');?>
+                                                        <?php echo form_input('noofhouse',set_value('noofhouse'),'id="noofhouse" class="form-control input-sm" placeholder="Address1" style="width: 250px;" required');?>
                                                         <?php echo form_hidden('brgy',set_value('brgy'),'id="brgy" class="form-control input-sm" placeholder="Brgy./Subd." style="width: 250px;"');?>
                                                         </td>
                                                     </tr>
