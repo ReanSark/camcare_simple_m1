@@ -705,6 +705,7 @@ CREATE TABLE `patient_details_iop` (
   `respiration` varchar(150) NOT NULL,
   `weight` varchar(150) NOT NULL,
   `sao2` varchar(150) NOT NULL,
+  `discharge_datetime` datetime DEFAULT NULL,
   `nStatus` varchar(15) NOT NULL,
   `InActive` int(1) NOT NULL,
   `isPaid` int(1) NOT NULL,

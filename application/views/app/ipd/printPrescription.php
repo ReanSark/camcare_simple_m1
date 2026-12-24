@@ -132,10 +132,10 @@
     </style>
 </head>
 <body>
-    <div class="toolbar">
+    <!-- <div class="toolbar">
         <button type="button" onclick="window.print()"><i>▣</i> Print Prescription</button>
         <button type="button" class="close-button" onclick="window.close()">Close Tab</button>
-    </div>
+    </div> -->
 
     <main class="sheet">
         <header class="header">

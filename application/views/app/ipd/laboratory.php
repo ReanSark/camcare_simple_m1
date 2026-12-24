@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html>
-    <head>
 <head>
 
         <meta charset="UTF-8">
@@ -8,16 +7,9 @@
         <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 
- <meta content="Live Demo Hospital Management System,HMS is designed for medical practitioners and health-related institutions to assistant them in storing and keeping track of all correlated information such as patient medical records, admission/discharge reports, pharmaceutical management, billing and report generation and more. " name="description">
- <meta content="free live demo hms,free live demo hospital management system,live demo,demo,live,hospital management system live demo,hospital management system free source codes,source codes,php,mysql,codeigniter,mvc,php frameworks,hospital management system,hospital,management,system,solution,online demo,demo hospital management system,live demo,demo trial,trial,hospital solution,clinic management system,clinic solution,management system,system,online management system" name="keywords">
-  <meta content="Jayson Sarino" name="author">
-
   <meta property="og:site_name" content="Hospital Management System Free Trial Demo">
   <meta property="og:title" content="Hospital Management System">
-  <meta property="og:description" content="Live Demo Hospital Management System,HMS is designed for medical practitioners and health-related institutions to assistant them in storing and keeping track of all correlated information such as patient medical records, admission/discharge reports, pharmaceutical management, billing and report generation and more.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="http://hms-demo.jaysonsarino.com/public/img/new/hms_logo.png"><!-- link to image for socio -->
-  <meta property="og:url" content="http://hms-demo.jaysonsarino.com/">
 
         <link href="<?php echo base_url()?>public/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
         <link href="<?php echo base_url();?>public/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
@@ -32,62 +24,7 @@
     	<link href="<?php echo base_url();?>public/timepicker/bootstrap-timepicker.min.css" rel="stylesheet"/>
     	<!-------------------------------------------------------------------->
         
-        
-        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
-        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-        <!--[if lt IE 9]>
-        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-        <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
-        <![endif]-->
-        
-    </head><div style="position:fixed; bottom: 0; right: 0; width: 67%; border: 2px solid #CCC; top:200px; z-index:1001; background-color: #FFF; display:none;" id="ad2">
-    <span style="right: 0; position: fixed; cursor: pointer; z-index:1002" onclick="closeAd('ad2')" >CLOSE</span>
-    <script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<!-- Payroll Management System -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-3182624105910612"
-     data-ad-slot="4635770289"
-     data-ad-format="auto"></ins>
-<script>
-(adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-
-
-<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<!-- Hospital Management System -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-3182624105910612"
-     data-ad-slot="3101991489"
-     data-ad-format="auto"></ins>
-<script>
-(adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-
-
-<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<!-- Grading System -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-3182624105910612"
-     data-ad-slot="6132191885"
-     data-ad-format="auto"></ins>
-<script>
-(adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-
-<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
-<!-- HMS Website -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-3182624105910612"
-     data-ad-slot="1562391480"
-     data-ad-format="auto"></ins>
-<script>
-(adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-</div>
+    </head>
     <body class="skin-blue">
         <!-- header logo: style can be found in header.less -->
         <?php require_once(APPPATH.'views/include/header.php');?>
@@ -120,11 +57,6 @@
 
                 <!-- Main content -->
                 <section class="content">
-                 
-        
-                 
-                 
-               
                  <div class="row">
                  	
                      <div class="col-md-3">
@@ -178,7 +110,7 @@
                                     <li><a href="<?php echo base_url()?>app/ipd/bed_side_procedure/<?php echo $getOPDPatient->IO_ID;?>/<?php echo $getOPDPatient->patient_no;?>"> Bed Side Procedure</a></li>
                                     <li><a href="<?php echo base_url()?>app/ipd/operation_theater/<?php echo $getOPDPatient->IO_ID;?>/<?php echo $getOPDPatient->patient_no;?>"> Operation Theater</a></li>
                                     <li><a href="<?php echo base_url()?>app/ipd/patientHistory/<?php echo $getOPDPatient->IO_ID;?>/<?php echo $getOPDPatient->patient_no;?>"> Patient History</a></li>
-                                    <li class="active"><a href="<?php echo base_url()?>app/ipd/laboratory/<?php echo $getOPDPatient->IO_ID;?>/<?php echo $getOPDPatient->patient_no;?>"> Laboratory</a></li>
+                                    <li class="active"><a href="<?php echo base_url()?>app/ipd/laboratory/<?php echo $getOPDPatient->IO_ID;?>/<?php echo $getOPDPatient->patient_no;?>"> Paraclinical</a></li>
                                     <li><a href="<?php echo base_url()?>app/ipd/discharge_summary/<?php echo $getOPDPatient->IO_ID;?>/<?php echo $getOPDPatient->patient_no;?>"> Discharge Summary</a></li>
                                  </ul>
                                 </div>
@@ -189,14 +121,14 @@
                      <div class="col-md-9"> 
                                 <div class="nav-tabs-custom">
                                 	<ul class="nav nav-tabs">
-                                		<li class="active"><a href="#tab_1" data-toggle="tab">Laboratory</a></li>
+                                		<li class="active"><a href="#tab_1" data-toggle="tab">Paraclinical</a></li>
                                         
                                 	</ul>
                                     <div class="tab-content">
                                     	<div class="tab-pane active" id="tab_1">
                                         	<?php if($this->session->userdata('emr_viewing') == ""){?>	
                                         	<?php if($getOPDPatient->nStatus == "Pending"){?>
-                                            <a href="#" class="btn btn-primary" data-toggle="modal" data-target="#myModal"><i class="fa fa-plus"></i> Add Laboratory</a>
+                                            <a href="#" class="btn btn-primary" data-toggle="modal" data-target="#myModal"><i class="fa fa-plus"></i> Add Paraclinical</a>
                                             
                                             <?php }}?>
                                             <a href="<?php echo base_url()?>app/ipd_print/print_laboratory/<?php echo $getOPDPatient->IO_ID;?>/<?php echo $getOPDPatient->patient_no;?>" class="btn btn-default" target="_blank"><i class="fa fa-print"></i> Print</a>
@@ -205,7 +137,7 @@
                                            <thead>
                                            <tr>
                                            		<th>Date</th>
-                                                <th>Laboratory</th>
+                                                <th>Paraclinical</th>
                                                 <th>Doctor In-Charge</th>
                                                 <th>Findings</th>
                                                 <th>Results</th>
@@ -249,7 +181,7 @@
         
         
         
-        
+
         <!-- Modal -->
                             <form method="post" action="<?php echo base_url()?>app/ipd/save_laboratory" onSubmit="return confirm('Are you sure you want to save?');">
                             <input type="hidden" name="opd_no" value="<?php echo $getOPDPatient->IO_ID?>">
@@ -259,7 +191,7 @@
                                     <div class="modal-content">
                                         <div class="modal-header">
                                             <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                                            <h4 class="modal-title" id="myModalLabel">Laboratory</h4>
+                                            <h4 class="modal-title" id="myModalLabel">Paraclinical</h4>
                                         </div>
                                         <div class="modal-body">
                                         <table class="table table-hover">
@@ -277,10 +209,10 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                        	<td>Laboratory</td>
+                                        	<td>Paraclinical</td>
                                             <td>
                                            	<span id="showCategories">
-                        					<select name="item" id="item" class="form-control input-sm" style="width: 100%;" required>
+                        					<select name="item" id="item" class="form-control input-sm camcare-select" style="width: 100%;" required>
                         						<option value="">- Paricular Item -</option>
                         					</select>
                                             </span>
@@ -343,12 +275,6 @@
                             </form>
                             <!-- /.modal -->        
         
-        
-        
-        
-        
-  
-        
          <script src="<?php echo base_url();?>public/js/jquery.min.js"></script>
          <script src="<?php echo base_url();?>public/js/bootstrap.min.js" type="text/javascript"></script>     
         <script src="<?php echo base_url();?>public/js/AdminLTE/app.js" type="text/javascript"></script>
@@ -357,7 +283,7 @@
         <script src="<?php echo base_url();?>public/timepicker/js/plugins/timepicker/bootstrap-timepicker.min.js" type="text/javascript"></script>
         <!-- AdminLTE App -->
         <script src="<?php echo base_url();?>public/timepicker/js/AdminLTE/app.js" type="text/javascript"></script>
-        
+        <?php $this->load->view("include/camcare_select"); ?>
         <script type="text/javascript">
             $(function() {
 
@@ -369,7 +295,6 @@
         </script>
         
          <!-- DATE -->
-         <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
         <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
         <script type="text/javascript">
             // When the document is ready
@@ -452,6 +377,10 @@ xmlhttp.onreadystatechange=function()
     {
 	
     document.getElementById("showCategories").innerHTML=xmlhttp.responseText;
+
+    if (window.CamcareSelect) {
+        CamcareSelect.init(document.getElementById("showCategories"));
+        }
     }
   }
   var supp;

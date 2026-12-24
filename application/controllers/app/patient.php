@@ -19,96 +19,151 @@ class Patient extends General{
 		
 	}
 	
-	public function index(){
-		// user restriction function
+	public function index($offset = 0){
+		$this->patient_master($offset);
+	}
+
+	public function patient_master($offset = 0){
+		// Both listing routes must enforce the original Patient Master permission.
 		$this->session->set_userdata('page_name','patient_master');
 		$page_id = $this->general_model->getPageID();
 		$userRole = $this->general_model->getUserLoggedIn($this->session->userdata('username'));
-		if(General::has_rights_to_access($page_id->page_id,$userRole->user_role) == FALSE){
+		if (!$page_id || !$userRole || General::has_rights_to_access($page_id->page_id,$userRole->user_role) == FALSE){
 			redirect(base_url().'access_denied');
+			return;
 		}
-		// end of user restriction function
-				
+
 		$this->session->set_userdata(array(
-				 'tab'			=>		'patient',
-				 'module'		=>		'patient_master',
-				 'subtab'		=>		'',
-				 'submodule'	=>		''));
-		
-		$this->patient_master();
-	}
-	
-	public function patient_master($offset = 0){
-		//pass value to session
-		$this->session->set_userdata("search_patient_master",$this->input->post('search'));	
+			'tab' => 'patient',
+			'module' => 'patient_master',
+			'subtab' => '',
+			'submodule' => ''
+		));
+
+		$filterError = '';
+		$filters = array();
+		$defaults = array('search' => '', 'per_page' => '20', 'sort' => 'latest');
+		$isPost = $this->input->method(TRUE) === 'POST';
+		foreach ($defaults as $key => $default) {
+			$value = $this->input->get($key);
+			// Compatibility with the old Patient Master POST search form.
+			if ($value === NULL && $isPost) {
+				$value = $this->input->post($key);
+			}
+			if ($value === NULL) {
+				$filters[$key] = $default;
+			} elseif (!is_string($value)) {
+				$filters[$key] = $default;
+				$filterError = 'Invalid search filters. Please check your selections.';
+			} else {
+				$filters[$key] = trim($value);
+			}
+		}
+		if (strlen($filters['search']) > 640 ||
+			count(preg_split('/\s+/', $filters['search'], -1, PREG_SPLIT_NO_EMPTY)) > 30) {
+			$filterError = 'Please enter a shorter search term.';
+		}
+		if (!in_array($filters['per_page'], array('10','20','50','100'), TRUE)) {
+			$filters['per_page'] = '20';
+		}
+		if (!in_array($filters['sort'], array('latest','oldest','name'), TRUE)) {
+			$filters['sort'] = 'latest';
+		}
+		$perPage = (int) $filters['per_page'];
+		// Retain the legacy session value for other callers, but this page
+		// uses only the explicit request filters to avoid stale search state.
+		$this->session->set_userdata('search_patient_master', $filters['search']);
+
+		$listUrl = base_url().'app/patient/index';
+		$queryString = '?'.http_build_query($filters, '', '&', PHP_QUERY_RFC3986);
+		if ($isPost && $filterError === '') {
+			redirect($listUrl.$queryString);
+			return;
+		}
 
 		$uri_segment = 4;
-		$offset = $this->uri->segment($uri_segment);
-		
-		$patient = $this->patient_model->getAll($this->limit, $offset);
-		
-		$config['base_url'] = base_url().'app/patient/index/';
- 		$config['total_rows'] = $this->patient_model->count_all();
- 		$config['per_page'] = $this->limit;
-		
-		
-		$config['uri_segment'] = $uri_segment;
-		$config['full_tag_open'] = '<ul class="pagination pagination no-margin pull-right">';
-		$config['full_tag_close'] = '</ul><!--pagination-->';
+		$rawOffset = (string) $this->uri->segment($uri_segment, '0');
+		$offset = ctype_digit($rawOffset) ? (int) $rawOffset : 0;
+		$totalRows = 0;
+		$patients = array();
+		$this->data['pagination'] = '';
 
-		$config['first_link'] = '&laquo; First';
-		$config['first_tag_open'] = '<li class="prev page">';
-		$config['first_tag_close'] = '</li>';
+		if ($filterError === '') {
+			$totalRows = (int) $this->patient_model->count_all($filters['search']);
+			$lastOffset = $totalRows > 0 ? (int) floor(($totalRows - 1) / $perPage) * $perPage : 0;
+			$offset = (int) floor(min($offset, $lastOffset) / $perPage) * $perPage;
+			if ($rawOffset !== (string) $offset) {
+				redirect($listUrl.($offset > 0 ? '/'.$offset : '').$queryString);
+				return;
+			}
+			$patients = $this->patient_model->getAll($perPage, $offset, $filters['search'], $filters['sort']);
 
-		$config['last_link'] = 'Last &raquo;';
-		$config['last_tag_open'] = '<li class="next page">';
-		$config['last_tag_close'] = '</li>';
+			$config = array(
+				'base_url' => $listUrl.'/',
+				'first_url' => $listUrl.$queryString,
+				'suffix' => $queryString,
+				'reuse_query_string' => FALSE,
+				'page_query_string' => FALSE,
+				'use_page_numbers' => FALSE,
+				'total_rows' => $totalRows,
+				'per_page' => $perPage,
+				'cur_page' => $offset,
+				'uri_segment' => $uri_segment,
+				'full_tag_open' => '<ul class="pagination no-margin">',
+				'full_tag_close' => '</ul>',
+				'first_link' => '&laquo; First',
+				'first_tag_open' => '<li class="prev page">',
+				'first_tag_close' => '</li>',
+				'last_link' => 'Last &raquo;',
+				'last_tag_open' => '<li class="next page">',
+				'last_tag_close' => '</li>',
+				'next_link' => 'Next &rarr;',
+				'next_tag_open' => '<li class="next page">',
+				'next_tag_close' => '</li>',
+				'prev_link' => '&larr; Previous',
+				'prev_tag_open' => '<li class="prev page">',
+				'prev_tag_close' => '</li>',
+				'cur_tag_open' => '<li class="active"><a aria-current="page">',
+				'cur_tag_close' => '</a></li>',
+				'num_tag_open' => '<li class="page">',
+				'num_tag_close' => '</li>'
+			);
+			$this->pagination->initialize($config);
+			$this->data['pagination'] = $this->pagination->create_links();
+		}
 
-		$config['next_link'] = 'Next &rarr;';
-		$config['next_tag_open'] = '<li class="next page">';
-		$config['next_tag_close'] = '</li>';
-
-		$config['prev_link'] = '&larr; Previous';
-		$config['prev_tag_open'] = '<li class="prev page">';
-		$config['prev_tag_close'] = '</li>';
-
-		$config['cur_tag_open'] = '<li class="active"><a href="">';
-		$config['cur_tag_close'] = '</a></li>';
-
-		$config['num_tag_open'] = '<li class="page">';
-		$config['num_tag_close'] = '</li>';
-		
-		$this->pagination->initialize($config);
-		$this->data['pagination'] = $this->pagination->create_links();
-	
 		$tmpl = array('table_open' => '<table class="table table-hover table-striped">');
-        $this->table->set_template($tmpl);
-		$this->table->set_empty("&nbsp;");
-		$this->table->set_heading('Patient No', 'Patient Name','Gender','Civil Status','Age','Date Entry','Action');
-		$i = 0 + $offset;
-		
-		
-		foreach ($patient as $patient)
-		{	
-				$this->table->add_row( 
-									anchor('app/patient/view/'.$patient->patient_no,$patient->patient_no),
-									$patient->name, 
-									$patient->gender, 
-									$patient->civil_status, 
-									$patient->age,
-									date('M d, Y H:i:s',strtotime($patient->date_entry)), 
-									//anchor('app/patient/edit/'.$patient->patient_no,'Modify').'&nbsp|&nbsp;'.
-									//anchor('app/patient/delete/'.$patient->patient_no,'Delete',array('class'=>'delete','onclick'=>"return confirm('Are you sure want to delete?')"))
-									anchor('app/patient/edit/'.$patient->patient_no,'Modify')
-									//anchor('app/patient/delete/'.$patient->patient_no,'Delete',array('class'=>'delete','onclick'=>"return confirm('Are you sure want to delete?')"))
+		$this->table->set_template($tmpl);
+		$this->table->set_empty('&nbsp;');
+		$this->table->set_heading('Patient No', 'Patient Name', 'Gender', 'Civil Status', 'Age', 'Date Entry', 'Action');
+
+		foreach ($patients as $patient) {
+			$id = (string) $patient->patient_no;
+			$entry = (string) $patient->date_entry;
+			$time = strtotime($entry);
+			$dateEntry = ($entry === '' || substr($entry, 0, 10) === '0000-00-00' || $time === FALSE)
+				? '&mdash;' : html_escape(date('M d, Y H:i:s', $time));
+			$this->table->add_row(
+				anchor('app/patient/view/'.rawurlencode($id), html_escape($id)),
+				html_escape((string) $patient->name),
+				html_escape((string) $patient->gender),
+				html_escape((string) $patient->civil_status),
+				html_escape((string) $patient->age),
+				$dateEntry,
+				anchor('app/patient/edit/'.rawurlencode($id), 'Modify')
 			);
 		}
+
+		$this->data['filters'] = $filters;
+		$this->data['filterError'] = $filterError;
+		$this->data['totalRows'] = $totalRows;
+		$this->data['firstRow'] = count($patients) > 0 ? $offset + 1 : 0;
+		$this->data['lastRow'] = count($patients) > 0 ? $offset + count($patients) : 0;
 		$this->data['message'] = $this->session->flashdata('message');
 		$this->data['table'] = $this->table->generate();
-
-		$this->load->view('app/patient/index',$this->data);	
+		$this->load->view('app/patient/index',$this->data);
 	}
-	
+
 	public function view($id){
 		$this->data['patientInfo'] = $this->patient_model->getPatientInfo($id);
 		$this->load->view("app/patient/view",$this->data);

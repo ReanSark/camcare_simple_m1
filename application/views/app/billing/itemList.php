@@ -1,4 +1,4 @@
-<select name="particular" id="particular" class="form-control input-sm" style="width: 100%;" required onChange="getItemRate(this.value);">
+<select name="particular" id="particular" class="form-control input-sm camcare-select" style="width: 100%;" required onChange="getItemRate(this.value);">
 	<option value="">- Particular Item -</option>
 	<?php 
 	foreach($itemList as $itemList){?>

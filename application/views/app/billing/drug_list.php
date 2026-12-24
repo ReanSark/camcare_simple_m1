@@ -1,4 +1,4 @@
-<select name="drug_name" id="drug_name" class="form-control input-sm" style="width: 250px;" required onChange="getDrugRate(this.value);">
+<select name="drug_name" id="drug_name" class="form-control input-sm camcare-select" style="width: 250px;" required onChange="getDrugRate(this.value);">
 	<option value="">- Drug Name List -</option>
 	<?php 
 	foreach($drug_list as $drug_list){?>
