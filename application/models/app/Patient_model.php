@@ -6,60 +6,72 @@ class Patient_model extends CI_Model{
 		parent::__construct();	
 	}
 	
-	public function getAll($limit = 10, $offset = 0){
-		
+	// The count and result queries must use identical joins and filters.
+	private function applyPatientMasterSearch($search){
+		if ($search === NULL) {
+			// Compatibility for any existing callers passing only limit/offset.
+			$search = $this->session->userdata('search_patient_master');
+		}
+		if (!is_string($search)) {
+			$search = '';
+		}
+		$this->db->join('system_parameters B', 'B.param_id = A.title', 'left');
+		$this->db->join('system_parameters C', 'C.param_id = A.gender', 'left');
+		$this->db->join('system_parameters D', 'D.param_id = A.civil_status', 'left');
+		$this->db->where('A.InActive', 0);
 
+		// Each word can match any searchable field. Full names may be entered
+		// in first-name or last-name order, including middle names.
+		$words = preg_split('/\s+/', trim($search), -1, PREG_SPLIT_NO_EMPTY);
+		foreach ($words as $word) {
+			$this->db->group_start();
+			$this->db->like('A.patient_no', $word);
+			$this->db->or_like('A.firstname', $word);
+			$this->db->or_like('A.middlename', $word);
+			$this->db->or_like('A.lastname', $word);
+			$this->db->or_like('A.phone_no', $word);
+			$this->db->or_like('A.mobile_no', $word);
+			$this->db->or_like('A.phone_no_office', $word);
+			$this->db->or_like('B.cValue', $word);
+			$this->db->or_like('C.cValue', $word);
+			$this->db->or_like('D.cValue', $word);
+			$this->db->group_end();
+		}
+	}
+
+	public function getAll($limit = 10, $offset = 0, $search = NULL, $sort = 'name'){
 		$this->db->select("
 			A.patient_no,
-			concat(B.cValue,' ',A.firstname,' ',A.middlename,' ',A.lastname) as 'name',
-			C.cValue as 'gender',
-			D.cValue as 'civil_status',
+			CONCAT_WS(' ', NULLIF(B.cValue,''), NULLIF(A.firstname,''), NULLIF(A.middlename,''), NULLIF(A.lastname,'')) AS name,
+			C.cValue AS gender,
+			D.cValue AS civil_status,
 			A.age,
 			A.date_entry
-		",false);
-		$where = "(
-				A.lastname like '%".$this->session->userdata("search_patient_master")."%' or 
-				A.firstname like '%".$this->session->userdata("search_patient_master")."%' or 
-				A.middlename like '%".$this->session->userdata("search_patient_master")."%' or 
-				C.cValue like '%".$this->session->userdata("search_patient_master")."%' or 
-				D.cValue like '%".$this->session->userdata("search_patient_master")."%'
-				) 
-				and A.InActive = 0";
-		$this->db->where($where);
-		$this->db->order_by('lastname','asc');
-		$this->db->join("system_parameters B","B.param_id = A.title","left outer");
-		$this->db->join("system_parameters C","C.param_id = A.gender","left outer");
-		$this->db->join("system_parameters D","D.param_id = A.civil_status","left outer");
-		$query = $this->db->get("patient_personal_info A", $limit, $offset);
+		", FALSE);
+		$this->applyPatientMasterSearch($search);
+
+		// The AUTO_INCREMENT registration number is stable even where old
+		// date_entry values were saved by legacy 12-hour formatting.
+		if ($sort === 'latest') {
+			$this->db->order_by('A.reg_no', 'DESC');
+		} elseif ($sort === 'oldest') {
+			$this->db->order_by('A.reg_no', 'ASC');
+		} else {
+			$this->db->order_by('A.lastname', 'ASC');
+			$this->db->order_by('A.firstname', 'ASC');
+			$this->db->order_by('A.middlename', 'ASC');
+			$this->db->order_by('A.reg_no', 'ASC');
+		}
+
+		$query = $this->db->get('patient_personal_info A', (int) $limit, (int) $offset);
 		return $query->result();
 	}
-	
-	public function count_all(){
-		$this->db->select("
-			A.patient_no,
-			concat(B.cValue,' ',A.firstname,' ',A.middlename,' ',A.lastname) as 'name',
-			C.cValue,
-			D.cValue,
-			A.age,
-			A.date_entry
-		",false);
-		$where = "(
-				A.lastname like '%".$this->session->userdata("search_patient_master")."%' or 
-				A.firstname like '%".$this->session->userdata("search_patient_master")."%' or 
-				A.middlename like '%".$this->session->userdata("search_patient_master")."%' or 
-				C.cValue like '%".$this->session->userdata("search_patient_master")."%' or 
-				D.cValue like '%".$this->session->userdata("search_patient_master")."%'
-				) 
-				and A.InActive = 0";
-		$this->db->where($where);
-		$this->db->order_by('lastname','asc');
-		$this->db->join("system_parameters B","B.param_id = A.title","left outer");
-		$this->db->join("system_parameters C","C.param_id = A.gender","left outer");
-		$this->db->join("system_parameters D","D.param_id = A.civil_status","left outer");
-		$query = $this->db->get("patient_personal_info A");
-		return $query->num_rows();
+
+	public function count_all($search = NULL){
+		$this->applyPatientMasterSearch($search);
+		return $this->db->count_all_results('patient_personal_info A');
 	}
-	
+
 	public function lastPatientID(){
 		$this->db->select("(cValue + 1) as patient_no");
 		$this->db->where("cCode","patient_no");
