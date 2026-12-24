@@ -20,121 +20,306 @@ class Ipd extends General{
 	}
 	
 	public function index($offset = 0){
-		// user restriction function
-				$this->session->set_userdata('page_name','ipd_enquiry');
-				$page_id = $this->general_model->getPageID();
-				$userRole = $this->general_model->getUserLoggedIn($this->session->userdata('username'));
-				if(General::has_rights_to_access($page_id->page_id,$userRole->user_role) == FALSE){
-					redirect(base_url().'access_denied');
-				}
-				// end of user restriction function		
-				
-				 
+		if (!$this->hasIpdEnquiryAccess()) {
+			redirect(base_url().'access_denied');
+			return;
+		}
+
 		$this->session->set_userdata(array(
-				 'tab'			=>		'patient',
-				 'module'		=>		'',
-				 'subtab'		=>		'ipd',
-				 'submodule'	=>		'ipd_master'));
-		
-		//set session in textfield to paginate the table		 
+			'tab' => 'patient',
+			'module' => '',
+			'subtab' => 'ipd',
+			'submodule' => 'ipd_master'
+		));
+
+		$today = new DateTimeImmutable('today', new DateTimeZone('Asia/Phnom_Penh'));
+		$todayDate = $today->format('Y-m-d');
+		$filterError = '';
+		$filters = array();
+		$defaults = array(
+			'search' => '',
+			'cFrom' => '',
+			'cTo' => '',
+			'department' => '',
+			'doctor' => '',
+			'status' => 'Pending',
+			'category' => '',
+			'room' => '',
+			'bed' => '',
+			'date_field' => 'admission',
+			'sort' => 'latest',
+			'per_page' => '20'
+		);
+
+		// Read only scalar GET values. Empty dates are intentional (All Dates).
+		foreach ($defaults as $key => $default) {
+			$value = $this->input->get($key);
+			if ($value === NULL) {
+				$filters[$key] = $default;
+			} elseif (!is_string($value)) {
+				$filters[$key] = $default;
+				$filterError = 'Invalid search filter. Please check your selections.';
+			} else {
+				$filters[$key] = trim($value);
+			}
+		}
+
+		if (!in_array($filters['status'], array('', 'Pending', 'Discharged'), TRUE)) {
+			$filters['status'] = '';
+			$filterError = 'Please select a valid admission status.';
+		}
+		if (!in_array($filters['per_page'], array('10', '20', '50', '100'), TRUE)) {
+			$filters['per_page'] = '20';
+		}
+		if (!in_array($filters['date_field'], array('admission', 'discharge'), TRUE)) {
+			$filters['date_field'] = 'admission';
+			$filterError = 'Please select a valid date type.';
+		}
+		if ($filters['date_field'] === 'discharge') {
+			$filters['status'] = 'Discharged';
+		}
+		if (!in_array($filters['sort'], array('latest', 'oldest', 'name'), TRUE)) {
+			$filters['sort'] = 'latest';
+		}
+		foreach (array('category', 'room', 'bed', 'department') as $idFilter) {
+			if ($filters[$idFilter] !== '' && (!ctype_digit($filters[$idFilter]) || (int) $filters[$idFilter] < 1)) {
+				$filters[$idFilter] = '';
+				$filterError = 'Invalid room or department filter.';
+			}
+		}
+		$perPage = (int) $filters['per_page'];
+
+		// Either both dates are empty, or both must be valid and in order.
+		// Do not run an unfiltered query for an invalid date range.
+		if ($filters['cFrom'] !== '' || $filters['cTo'] !== '') {
+			if (!$this->validEnquiryDate($filters['cFrom']) || !$this->validEnquiryDate($filters['cTo'])) {
+				$filterError = 'Please enter both valid dates, or choose All Dates.';
+			} elseif ($filters['cFrom'] > $filters['cTo']) {
+				$filterError = 'From Date must be on or before To Date.';
+			}
+		}
+
+		// Retain legacy session keys for any existing integrations, but
+		// do not use the session as the source of search or pagination state.
 		$this->session->set_userdata(array(
-			'search_ipd'				=>		$this->input->post('search'),
-			'search_ipd_cFrom'			=>		$this->input->post('cFrom'),
-			'search_ipd_cTo'			=>		$this->input->post('cTo'),
-			'search_ipd_department'		=>		$this->input->post('department'),
-			'search_ipd_doctor'			=>		$this->input->post('doctor')
-		));		 
-				 
+			'search_ipd' => $filters['search'],
+			'search_ipd_cFrom' => $filters['cFrom'],
+			'search_ipd_cTo' => $filters['cTo'],
+			'search_ipd_department' => $filters['department'],
+			'search_ipd_doctor' => $filters['doctor']
+		));
+
 		$uri_segment = 4;
-		$offset = $this->uri->segment($uri_segment);
-		
-		$patient = $this->ipd_model->getAll($this->limit, $offset);
-		
-		$config['base_url'] = base_url().'app/opd/search_result/';
- 		$config['total_rows'] = $this->ipd_model->count_all();
- 		$config['per_page'] = $this->limit;
-		
-		
-		$config['uri_segment'] = $uri_segment;
-		$config['full_tag_open'] = '<ul class="pagination pagination no-margin pull-right">';
-		$config['full_tag_close'] = '</ul><!--pagination-->';
-        
+		$rawOffset = (string) $this->uri->segment($uri_segment, '0');
+		$offset = ctype_digit($rawOffset) ? (int) $rawOffset : 0;
+		$totalRows = 0;
+		$patients = array();
+		$this->data['pagination'] = '';
 
-		$config['first_link'] = '&laquo; First';
-		$config['first_tag_open'] = '<li class="prev page">';
-		$config['first_tag_close'] = '</li>';
+		// Use the normalized filters in every page link, including First.
+		// This also pins the dates when a user initially opens today's list.
+		$queryString = '?' . http_build_query($filters, '', '&', PHP_QUERY_RFC3986);
+		$listUrl = base_url().'app/ipd/index';
 
-		$config['last_link'] = 'Last &raquo;';
-		$config['last_tag_open'] = '<li class="next page">';
-		$config['last_tag_close'] = '</li>';
+		if ($filterError === '') {
+			$totalRows = (int) $this->ipd_model->count_all($filters);
+			$lastOffset = $totalRows > 0 ? (int) floor(($totalRows - 1) / $perPage) * $perPage : 0;
+			$offset = (int) floor(min($offset, $lastOffset) / $perPage) * $perPage;
 
-		$config['next_link'] = 'Next &rarr;';
-		$config['next_tag_open'] = '<li class="next page">';
-		$config['next_tag_close'] = '</li>';
+			// Correct stale or invalid offsets, keeping the current filters.
+			if ($rawOffset !== (string) $offset) {
+				redirect($listUrl.($offset > 0 ? '/'.$offset : '').$queryString);
+				return;
+			}
 
-		$config['prev_link'] = '&larr; Previous';
-		$config['prev_tag_open'] = '<li class="prev page">';
-		$config['prev_tag_close'] = '</li>';
+			$patients = $this->ipd_model->getAll($perPage, $offset, $filters);
 
-		$config['cur_tag_open'] = '<li class="active"><a href="">';
-		$config['cur_tag_close'] = '</a></li>';
+			$config['base_url'] = $listUrl.'/';
+			$config['first_url'] = $listUrl.$queryString;
+			$config['suffix'] = $queryString;
+			$config['reuse_query_string'] = FALSE;
+			$config['total_rows'] = $totalRows;
+			$config['per_page'] = $perPage;
+			$config['uri_segment'] = $uri_segment;
+			$config['use_page_numbers'] = FALSE;
+			$config['cur_page'] = $offset;
+			$config['full_tag_open'] = '<ul class="pagination no-margin">';
+			$config['full_tag_close'] = '</ul>';
+			$config['first_link'] = '&laquo; First';
+			$config['first_tag_open'] = '<li class="prev page">';
+			$config['first_tag_close'] = '</li>';
+			$config['last_link'] = 'Last &raquo;';
+			$config['last_tag_open'] = '<li class="next page">';
+			$config['last_tag_close'] = '</li>';
+			$config['next_link'] = 'Next &rarr;';
+			$config['next_tag_open'] = '<li class="next page">';
+			$config['next_tag_close'] = '</li>';
+			$config['prev_link'] = '&larr; Previous';
+			$config['prev_tag_open'] = '<li class="prev page">';
+			$config['prev_tag_close'] = '</li>';
+			$config['cur_tag_open'] = '<li class="active"><a aria-current="page">';
+			$config['cur_tag_close'] = '</a></li>';
+			$config['num_tag_open'] = '<li class="page">';
+			$config['num_tag_close'] = '</li>';
 
-		$config['num_tag_open'] = '<li class="page">';
-		$config['num_tag_close'] = '</li>';
-		
-		$this->pagination->initialize($config);
-		$this->data['pagination'] = $this->pagination->create_links();
-	
+			$this->pagination->initialize($config);
+			$this->data['pagination'] = $this->pagination->create_links();
+		}
+
 		$tmpl = array('table_open' => '<table class="table table-hover table-striped">');
-        $this->table->set_template($tmpl);
+		$this->table->set_template($tmpl);
 		$this->table->set_empty("&nbsp;");
-		$this->table->set_heading('IPD No','Patient No','Patient Name','Date Admit','Department','Room & Bed No.','Incharge Doctor','Status');
-		$i = 0 + $offset;
-		
-		
-		foreach ($patient as $patient)
-		{	
-				if($patient->nStatus == "Pending"){ 
-					$nStatus = "Checked In";
-					$discharge = anchor('app/ipd/discharge/'.$patient->IO_ID.'/'.$patient->patient_no,'Discharge',array('class'=>'delete','onclick'=>"return confirm('Are you sure want to discharge patient?')"));
-				}else{ 
-					$nStatus = "Discharged";
-					$discharge = "Discharged";
-				}
-				
-				$this->table->add_row( 
-									$patient->IO_ID,
-									$patient->patient_no,
-									$patient->name, 
-									date('M d, Y',strtotime($patient->date_visit))." ".date('H:i:s',strtotime($patient->time_visit)), 
-									$patient->dept_name, 
-									"Rm ".$patient->room_name." Bed No.".$patient->bed_name, 
-									$patient->doctor,
-									$nStatus,
-									$discharge
+		$this->table->set_heading('IPD No','Patient No','Patient Name','Date Admit','LOS','Discharge Date','Department','Room &amp; Bed No.','Incharge Doctor','Status','Action');
+
+		$writeFields = $this->ipdFormSecurity();
+		foreach ($patients as $patient) {
+			if ($patient->nStatus === 'Pending') {
+				$nStatus = '<span class="label label-success">Checked In</span>';
+				$discharge = '<form method="post" action="'.html_escape(base_url().'app/ipd/discharge').'" style="margin:0" onsubmit="return confirm(\'Discharge this patient and release the assigned bed?\');">'
+					.$writeFields
+					.'<input type="hidden" name="iop_no" value="'.html_escape((string) $patient->IO_ID).'">'
+					.'<input type="hidden" name="patient_no" value="'.html_escape((string) $patient->patient_no).'">'
+					.'<button type="submit" class="btn btn-xs btn-default">Discharge</button></form>';
+			} elseif ($patient->nStatus === 'Discharged') {
+				$nStatus = '<span class="label label-default">Discharged</span>';
+				$discharge = 'Discharged';
+			} else {
+				$nStatus = '<span class="label label-warning">'.html_escape((string) $patient->nStatus).'</span>';
+				$discharge = '';
+			}
+
+			$this->table->add_row(
+				html_escape((string) $patient->IO_ID),
+				html_escape((string) $patient->patient_no),
+				html_escape((string) $patient->name),
+				html_escape(date('M d, Y',strtotime($patient->date_visit)).' '.date('H:i:s',strtotime($patient->time_visit))),
+				$this->ipdLos($patient, $today),
+				!empty($patient->discharge_datetime) && $this->ipdDateValue(substr($patient->discharge_datetime, 0, 10)) ? html_escape($patient->discharge_datetime) : '&mdash;',
+				html_escape((string) $patient->dept_name),
+				html_escape('Rm '.(string) $patient->room_name.' Bed No.'.(string) $patient->bed_name),
+				html_escape((string) $patient->doctor),
+				$nStatus,
+				$discharge
 			);
 		}
+
+		$this->data['categories'] = $this->ipd_model->enquiryCategories();
+		$this->data['rooms'] = $this->ipd_model->enquiryRooms();
+		$this->data['beds'] = $this->ipd_model->enquiryBeds();
+		$this->data['availableBeds'] = $this->ipd_model->availableBeds();
+		$this->data['summary'] = $this->ipd_model->enquirySummary($todayDate);
+		$this->data['summaryLinks'] = array(
+			'admitted' => $listUrl,
+			'admitted_today' => $listUrl.'?'.http_build_query(array('cFrom'=>$todayDate,'cTo'=>$todayDate,'status'=>'','date_field'=>'admission'), '', '&', PHP_QUERY_RFC3986),
+			'discharged_today' => $listUrl.'?'.http_build_query(array('cFrom'=>$todayDate,'cTo'=>$todayDate,'status'=>'Discharged','date_field'=>'discharge'), '', '&', PHP_QUERY_RFC3986)
+		);
+		$this->data['filters'] = $filters;
+		$this->data['filterError'] = $filterError;
+		$this->data['datePresets'] = array(
+			'Today' => array($todayDate, $todayDate),
+			'Yesterday' => array($today->modify('-1 day')->format('Y-m-d'), $today->modify('-1 day')->format('Y-m-d')),
+			'Last 7 Days' => array($today->modify('-6 days')->format('Y-m-d'), $todayDate),
+			'This Month' => array($today->modify('first day of this month')->format('Y-m-d'), $today->modify('last day of this month')->format('Y-m-d')),
+			'All Dates' => array('', '')
+		);
+		$this->data['totalRows'] = $totalRows;
+		$this->data['firstRow'] = count($patients) > 0 ? $offset + 1 : 0;
+		$this->data['lastRow'] = count($patients) > 0 ? $offset + count($patients) : 0;
 		$this->data['message'] = $this->session->flashdata('message');
 		$this->data['table'] = $this->table->generate();
-
-		$this->load->view('app/ipd/index',$this->data);	
+		$this->load->view('app/ipd/index',$this->data);
 	}
-	
+
+	private function validEnquiryDate($value){
+		if (!preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $value)) {
+			return FALSE;
+		}
+		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+		return $date !== FALSE && $date->format('Y-m-d') === $value && (int) $date->format('Y') >= 1000;
+	}
+
+	private function ipdWriteToken(){
+		$token = $this->session->userdata('ipd_write_token');
+		if (!is_string($token) || strlen($token) !== 64) {
+			$token = bin2hex(random_bytes(32));
+			$this->session->set_userdata('ipd_write_token', $token);
+		}
+		return $token;
+	}
+
+	private function validIpdWrite(){
+		$token = $this->input->post('ipd_write_token');
+		return $this->input->method(TRUE) === 'POST' && is_string($token)
+			&& hash_equals($this->ipdWriteToken(), $token);
+	}
+
+	private function ipdFlash($ok, $message){
+		$class = $ok ? 'success' : 'warning';
+		$this->session->set_flashdata('message', '<div class="alert alert-'.$class.' alert-dismissable">'
+			.'<button type="button" class="close" data-dismiss="alert">&times;</button>'
+			.html_escape($message).'</div>');
+	}
+
+	private function ipdDateValue($value){
+		if (!is_string($value) || !$this->validEnquiryDate($value)) {
+			return NULL;
+		}
+		return new DateTimeImmutable($value, new DateTimeZone('Asia/Phnom_Penh'));
+	}
+
+	private function ipdLos($patient, DateTimeImmutable $today){
+		$start = $this->ipdDateValue($patient->date_visit);
+		$end = NULL;
+		if ($patient->nStatus === 'Pending') {
+			$end = $today;
+		} elseif ($patient->nStatus === 'Discharged' && !empty($patient->discharge_datetime)) {
+			$end = $this->ipdDateValue(substr($patient->discharge_datetime, 0, 10));
+		}
+		if (!$start || !$end || $end < $start) {
+			return '&mdash;';
+		}
+		return 'Day '.($start->diff($end)->days + 1);
+	}
+
+	private function hasIpdEnquiryAccess(){
+		$this->session->set_userdata('page_name','ipd_enquiry');
+		$page = $this->general_model->getPageID();
+		$user = $this->general_model->getUserLoggedIn($this->session->userdata('username'));
+		return $page && $user && General::has_rights_to_access($page->page_id,$user->user_role);
+	}
+
+	private function ipdFormSecurity(){
+		$html = '<input type="hidden" name="ipd_write_token" value="'.html_escape($this->ipdWriteToken()).'">';
+		if ($this->config->item('csrf_protection')) {
+			$html .= '<input type="hidden" name="'.html_escape($this->security->get_csrf_token_name())
+				.'" value="'.html_escape($this->security->get_csrf_hash()).'">';
+		}
+		return $html;
+	}
+
 	public function discharge(){
-		$iop_no = $this->uri->segment("4");
-		$patient_no = $this->uri->segment("5");
-		
-		$this->session->set_flashdata('message',"<div class='alert alert-success alert-dismissable'><i class='fa fa-check'></i><button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>Patient successfully discharged!</div>");
-		
-		//update patient's status to discharged
-		$this->db->query("update patient_details_iop set nStatus = 'Discharged' where IO_ID = '".$iop_no."' and patient_no = '".$patient_no."'");
-		
-		//update bed status to vacant and remove patient has been admitted
-		$this->db->query("update room_beds set nStatus = 'Vacant',patient_no = '' where patient_no = '".$iop_no."'");
-		
+		if (!$this->hasIpdEnquiryAccess()) {
+			redirect(base_url().'access_denied');
+			return;
+		}
+		// Old links must not mutate patient state on a GET request.
+		// Direct staff to the matching enquiry row and its explicit POST action.
+		if ($this->input->method(TRUE) !== 'POST') {
+			$iopNo = (string) $this->uri->segment(4, '');
+			$this->ipdFlash(FALSE, 'Use the Discharge button on the IPD Enquiry row to confirm discharge.');
+			redirect(base_url().'app/ipd/index?'.http_build_query(array('search' => $iopNo, 'status' => 'Pending'), '', '&', PHP_QUERY_RFC3986));
+			return;
+		}
+		if (!$this->validIpdWrite()) {
+			$this->ipdFlash(FALSE, 'Your form has expired. Reload the IPD page and try again.');
+			redirect(base_url().'app/ipd/index');
+			return;
+		}
+		$result = $this->ipd_model->dischargePatient($this->input->post('iop_no'), $this->input->post('patient_no'));
+		$this->ipdFlash($result['ok'], $result['message']);
 		redirect(base_url().'app/ipd/index');
 	}
-	
+
 	public function registration(){
 		
 		$this->session->set_userdata(array(
@@ -156,6 +341,7 @@ class Ipd extends General{
 				 
 		$patient_no = $this->uri->segment("4");
 		
+		$this->data['message'] = $this->session->flashdata('message');
 		$this->data['patientInfo'] = $this->patient_model->getPatientInfo($patient_no);
 		$this->data['room_category'] = $this->general_model->room_category();
 		$this->data['lastIPDNo'] = $this->general_model->lastIPDNo();
@@ -265,32 +451,18 @@ class Ipd extends General{
 		$this->form_validation->set_rules("patient_no","Patient No.","trim|xss_clean|required|callback_validate_ipd");
 		$this->form_validation->set_error_delimiters("<div class='alert alert-warning alert-dismissable'><i class='fa fa-warning'></i><button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>","</div>");
 	
-		if($this->form_validation->run()){
-			
-			$this->ipd_model->save();
-			
-			//update bed
-			$this->ipd_model->updateBed();
-			
-			//save patient room
-			$this->ipd_model->savepatientRoom();
-			
-			
-			
-			$this->db->where(array("cCode"=>"INPATIENTNO", 'InActive' => 0));
-			$this->db->update('system_option',array('cValue'=>$this->input->post('iopNo2')));
-			
-			$this->session->set_flashdata('message',"<div class='alert alert-success alert-dismissable'><i class='fa fa-check'></i><button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>IPD Patient successfully saved!</div>");
-			
-			//redirect
-			redirect(base_url().'app/ipd/index',$this->data);
-			
-			
-		}else{
-			redirect(base_url().'app/ipd/admit/'.$this->input->post('patient_no'));
-		}		
+		if ($this->form_validation->run()) {
+			$result = $this->ipd_model->saveAdmission();
+			$this->ipdFlash($result['ok'], $result['message']);
+			if ($result['ok']) {
+				redirect(base_url().'app/ipd/index');
+				return;
+			}
+		}
+		$patientNo = $this->input->post('patient_no');
+		redirect(base_url().'app/ipd/admit/'.rawurlencode(is_string($patientNo) ? $patientNo : ''));
 	}
-	
+
 	public function delete_diagnos(){
 		$id = $this->uri->segment("4");
 		$iop_no = $this->uri->segment("5");
@@ -1007,57 +1179,59 @@ class Ipd extends General{
 	}
 	
 	public function room_transfer(){
-		if(isset($_POST['btnSave'])){
-			
-			$this->data = array(
-				'iop_id'				=>		$this->input->post('opd_no'),
-				'dDate'					=>		$this->input->post('dDate'),
-				'dDateTime'				=>		$this->input->post('dDate')." ".$this->input->post('dTime'),
-				'room_category_id'		=>		$this->input->post('roomType'),
-				'room_master_id'		=>		$this->input->post('room_name'),
-				'bed_id'				=>		$this->input->post('bed_name'),
-				'reason'				=>		$this->input->post('reason'),
-				'cPreparedBy'			=>		$this->session->userdata('user_id'),
-				'InActive'				=>		0
-			);
-			$this->db->insert('iop_room_transfer',$this->data);
-			
-			$this->session->set_flashdata('message',"<div class='alert alert-success alert-dismissable'><i class='fa fa-check'></i><button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>Patient successfully Transfered!</div>");
-		
-			redirect(base_url().'app/ipd/room_transfer/'.$this->input->post('opd_no').'/'.$this->input->post('patient_no'),$this->data);
-			
-		}else{
-			$iop_no = $this->uri->segment("4");
-			$patient_no = $this->uri->segment("5");
-		
-			$this->data['getOPDPatient'] = $this->opd_model->getOPDPatient($iop_no);
-			$this->data['patientInfo'] = $this->patient_model->getPatientInfo($patient_no);
-			$this->data['message'] = $this->session->flashdata('message');
-			
-			$this->data['room_transfer'] = $this->ipd_model->room_transfer($iop_no);
-			
-			$this->data['particular_cat'] = $this->billing_model->particular_cat();
-			$this->data['medicine_cat'] = $this->billing_model->medicine_cat();
-			
-			$this->data['getOperationTheater'] = $this->opd_model->getOperationTheater($iop_no);
-			$this->data['room_category'] = $this->general_model->room_category();
-			
-			$this->load->view("app/ipd/room_transfer",$this->data);	
+		if ($this->input->method(TRUE) === 'POST') {
+			$iopNo = $this->input->post('opd_no');
+			$patientNo = $this->input->post('patient_no');
+			if (!is_string($iopNo) || $iopNo === '' || !is_string($patientNo) || $patientNo === '') {
+				show_error('Invalid admission.', 400);
+				return;
+			}
+			if (!$this->validIpdWrite() || $this->session->userdata('emr_viewing') != '') {
+				$this->ipdFlash(FALSE, 'This form is expired or read-only. Reload the patient page.');
+			} else {
+				$result = $this->ipd_model->transferPatient($iopNo, $patientNo,
+					$this->input->post('roomType'), $this->input->post('room_name'),
+					$this->input->post('bed_name'), $this->input->post('current_bed_id'), $this->input->post('reason'));
+				$this->ipdFlash($result['ok'], $result['message']);
+			}
+			redirect(base_url().'app/ipd/room_transfer/'.rawurlencode($iopNo).'/'.rawurlencode($patientNo));
+			return;
 		}
+
+		$iopNo = $this->uri->segment(4);
+		$patientNo = $this->uri->segment(5);
+		if (!is_string($iopNo) || !is_string($patientNo) || $iopNo === '' || $patientNo === '') {
+			show_404();
+			return;
+		}
+		$visit = $this->ipd_model->getIPDPatient($iopNo, $patientNo);
+		if (!$visit || (string) $visit->patient_no !== (string) $patientNo) {
+			show_404();
+			return;
+		}
+		$this->data['getOPDPatient'] = $visit;
+		$this->data['patientInfo'] = $this->patient_model->getPatientInfo($patientNo);
+		if (!$this->data['patientInfo']) {
+			show_404();
+			return;
+		}
+		$this->data['message'] = $this->session->flashdata('message');
+		$this->data['room_transfer'] = $this->ipd_model->room_transfer($iopNo);
+		$this->data['canTransfer'] = $visit->nStatus === 'Pending' && $this->session->userdata('emr_viewing') == '';
+		$this->data['transferBeds'] = $this->data['canTransfer'] ? $this->ipd_model->availableBeds() : array();
+		$this->data['writeFields'] = $this->ipdFormSecurity();
+		$this->load->view('app/ipd/room_transfer',$this->data);
 	}
-	
+
+	// Retain the old route, but completed bed history is immutable. Re-transfer
+	// to correct the current location instead of deleting an occupancy event.
 	public function delete_room_transfer(){
-		$id = $this->uri->segment("4");
-		$iop_no = $this->uri->segment("5");
-		$patient_no = $this->uri->segment("6");
-		
-		$this->db->query("update iop_room_transfer set InActive = 1 where transfer_id = ".$id);
-		
-		$this->session->set_flashdata('message',"<div class='alert alert-success alert-dismissable'><i class='fa fa-check'></i><button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>Room successfully Deleted!</div>");
-		
-		redirect(base_url().'app/ipd/room_transfer/'.$iop_no.'/'.$patient_no,$this->data);
+		$this->ipdFlash(FALSE, 'Room transfer history is protected. To correct the location, perform a new transfer.');
+		$iopNo = (string) $this->uri->segment(5, '');
+		$patientNo = (string) $this->uri->segment(6, '');
+		redirect(base_url().'app/ipd/room_transfer/'.rawurlencode($iopNo).'/'.rawurlencode($patientNo));
 	}
-	
+
 	public function bed_side_procedure(){
 		if(isset($_POST['btnSubmit'])){
 			

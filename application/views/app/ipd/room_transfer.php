@@ -16,14 +16,6 @@
         <link href="<?php echo base_url();?>public/css/ionicons.min.css" rel="stylesheet" type="text/css" />
         <link href="<?php echo base_url();?>public/css/AdminLTE.css" rel="stylesheet" type="text/css" />
         
-           <!----------BOOTSTRAP DATEPICKER----------------------------->
-    	<link rel="stylesheet" href="<?php echo base_url();?>public/datepicker/css/datepicker.css">
-		<!---------------------------------------------------------->
-        
-        <!------------ bootstrap timepicker ---------------------------------->
-    	<link href="<?php echo base_url();?>public/timepicker/bootstrap-timepicker.min.css" rel="stylesheet"/>
-    	<!-------------------------------------------------------------------->
-        
     </head>
     <body class="skin-blue">
         <!-- header logo: style can be found in header.less -->
@@ -121,301 +113,168 @@
                         </div>
                     </div>
                      
-                     <div class="col-md-9"> 
-                                <div class="nav-tabs-custom">
-                                	<ul class="nav nav-tabs">
-                                		<li class="active"><a href="#tab_1" data-toggle="tab">IP Room Transfer</a></li>
-                                        
-                                	</ul>
-                                    <div class="tab-content">
-                                    	<div class="tab-pane active" id="tab_1">
-                                        	
-                                            <?php echo $message;?>
-                                            <?php if($this->session->userdata('emr_viewing') == ""){?>	
-                                           <?php if($getOPDPatient->nStatus == "Pending"){?>
-                                           <a href="#" class="btn btn-primary" data-toggle="modal" data-target="#myModal"><i class="fa fa-plus"></i> Transfer Patient</a>
-                                           <?php }}?>
-                                           <a href="<?php echo base_url()?>app/ipd_print/print_room_transfer/<?php echo $getOPDPatient->IO_ID;?>/<?php echo $getOPDPatient->patient_no;?>" class="btn btn-default" target="_blank"><i class="fa fa-print"></i> Print</a>
-                                           <a href="<?php echo base_url()?>app/ipd_print/pdf_room_transfer/<?php echo $getOPDPatient->IO_ID;?>/<?php echo $getOPDPatient->patient_no;?>" class="btn btn-success" target="_blank"><i class="fa fa-print"></i> PDF</a>
-                                           <table class="table table-hover table-striped">
-                                           <thead>
-                                           		<tr>
-                                                	<th>Date Transfered</th>
-                                                	<th>Room Category</th>
-                                                    <th>Floor</th>
-                                                    <th>Room Name</th>
-                                                    <th>Bed No.</th>
-                                                    <th>Reason</th>
-                                                    <th>Prepared by</th>
-                                                    <th></th>
+                     <div class="col-md-9">
+                        <div class="box box-primary">
+                            <div class="box-header">
+                                <h3 class="box-title">IP Room Transfer</h3>
+                            </div>
+                            <div class="box-body">
+                                <?php echo $message; ?>
+                                <div class="well well-sm">
+                                    <strong><?php echo $getOPDPatient->nStatus === 'Pending' ? 'Current bed:' : 'Last assigned bed:'; ?></strong>
+                                    <?php echo html_escape('Rm '.(string) $getOPDPatient->room_name.' / Bed '.(string) $getOPDPatient->bed_name); ?>
+                                    <?php if ($getOPDPatient->nStatus === 'Pending'): ?>
+                                        <span class="label label-success">Checked In</span>
+                                    <?php else: ?>
+                                        <span class="label label-default"><?php echo html_escape((string) $getOPDPatient->nStatus); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="form-group">
+                                    <?php if ($canTransfer && !empty($transferBeds)): ?>
+                                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#myModal"><i class="fa fa-exchange"></i> Transfer Patient</button>
+                                    <?php elseif ($canTransfer): ?>
+                                        <span class="text-muted">No available beds.</span>
+                                    <?php endif; ?>
+                                    <a href="<?php echo html_escape(base_url().'app/ipd_print/print_room_transfer/'.$getOPDPatient->IO_ID.'/'.$getOPDPatient->patient_no); ?>" class="btn btn-default" target="_blank" rel="noopener"><i class="fa fa-print"></i> Print</a>
+                                    <a href="<?php echo html_escape(base_url().'app/ipd_print/pdf_room_transfer/'.$getOPDPatient->IO_ID.'/'.$getOPDPatient->patient_no); ?>" class="btn btn-success" target="_blank" rel="noopener"><i class="fa fa-print"></i> PDF</a>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Date Transferred</th><th>Room Category</th><th>Floor</th>
+                                                <th>Room Name</th><th>Bed No.</th><th>Reason</th><th>Prepared by</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php foreach ($room_transfer as $entry): ?>
+                                                <tr>
+                                                    <td><?php echo html_escape(strtotime((string) $entry->dDateTime) === FALSE ? (string) $entry->dDateTime : date('M d, Y H:i:s', strtotime($entry->dDateTime))); ?></td>
+                                                    <td><?php echo html_escape((string) $entry->category_name); ?></td>
+                                                    <td><?php echo html_escape((string) $entry->floor_name); ?></td>
+                                                    <td><?php echo html_escape((string) $entry->room_name); ?></td>
+                                                    <td><?php echo html_escape((string) $entry->bed_name); ?></td>
+                                                    <td><?php echo html_escape((string) $entry->reason); ?></td>
+                                                    <td>
+                                                        <?php $prepared = $this->general_model->getPreparedBy($entry->cPreparedBy); ?>
+                                                        <?php echo html_escape(isset($prepared->cPreparedBy) ? (string) $prepared->cPreparedBy : (string) $entry->cPreparedBy); ?>
+                                                    </td>
                                                 </tr>
-                                           </thead>
-                                           <tbody>
-                                           <?php foreach($room_transfer as $room_transfer){?>
-                                           <tr>
-                                           		<td><?php echo date("M d, Y h:i:s A",strtotime($room_transfer->dDateTime));?></td>
-                                                <td><?php echo $room_transfer->category_name?></td>
-                                                <td><?php echo $room_transfer->floor_name?></td>
-                                                <td><?php echo $room_transfer->room_name?></td>
-                                                <td><?php echo $room_transfer->bed_name?></td>
-                                                <td><?php echo $room_transfer->reason?></td>
-                                                <td><?php 
-												$ci_obj = & get_instance();
-												$ci_obj->load->model('app/general_model');
-												$pages = $ci_obj->general_model->getPreparedBy($room_transfer->cPreparedBy);
-												
-												echo $pages->cPreparedBy?></td>
-                                                <td>
-                                                <td>
-                                                <?php if($this->session->userdata('emr_viewing') == ""){?>	
-                                                <?php if($getOPDPatient->nStatus == "Pending"){?>
-                                                <a href="<?php echo base_url()?>app/ipd/delete_room_transfer/<?php echo $room_transfer->transfer_id?>/<?php echo $getOPDPatient->IO_ID?>/<?php echo $getOPDPatient->patient_no?>" onClick="return confirm('Are you sure you want to remove?');">Remove</a>
-                                                <?php }}?>
-                                                </td>
-                                           </tr>
-                                           <?php }?> 
-                                           </tbody>
-                                           </table>
-                                            
-                                            <br><br><br><br><br><br><br>
-                                            <br><br><br><br><br><br><br>
-                                            <br><br><br><br><br><br><br>
-                                        </div>
-                           			</div>
-                            <div class="box-footer clearfix">
-                                	
+                                            <?php endforeach; ?>
+                                            <?php if (empty($room_transfer)): ?>
+                                                <tr><td colspan="7" class="text-muted text-center">No transfer history recorded.</td></tr>
+                                            <?php endif; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="help-block">Transfer history is preserved. To correct an assignment, transfer the patient to the correct available bed.</p>
                             </div>
                         </div>
-                    </div>
+                     </div>
                  </div>
-                 
                 </section><!-- /.content -->
             </aside><!-- /.right-side -->
         </div><!-- ./wrapper -->
   
         
-         <script src="<?php echo base_url();?>public/js/jquery.min.js"></script>
-         <script src="<?php echo base_url();?>public/js/bootstrap.min.js" type="text/javascript"></script>     
-        <script src="<?php echo base_url();?>public/js/AdminLTE/app.js" type="text/javascript"></script>
-        
-         <!-- BDAY -->
-         <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
-        <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
-        <script type="text/javascript">
-            // When the document is ready
-            $(document).ready(function () {
-                
-                $('#cFrom').datepicker({
-                    //format: "dd/mm/yyyy"
-					format: "yyyy-mm-dd"
-                });  
-				
-				$('#cTo').datepicker({
-                    //format: "dd/mm/yyyy"
-					format: "yyyy-mm-dd"
-                });  
-            
-            });
-        </script>
-        <!-- END BDAY -->
-        
-							<!-- Modal -->
-                            <form method="post" action="<?php echo base_url()?>app/ipd/room_transfer" onSubmit="return confirm('Are you sure you want to save?');">
-                            <input type="hidden" name="opd_no" value="<?php echo $getOPDPatient->IO_ID?>">
-                            <input type="hidden" name="patient_no" value="<?php echo $getOPDPatient->patient_no?>">
-                            <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-                                <div class="modal-dialog">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-                                            <h4 class="modal-title" id="myModalLabel">IP Room Transfer</h4>
-                                        </div>
-
-<script language="javascript">
-function showDrugName(category_id)
-{
-if (window.XMLHttpRequest)
-  {
-  xmlhttp=new XMLHttpRequest();
-  }
-else
-  {// code for IE6, IE5
-  xmlhttp=new ActiveXObject("Microsoft.XMLHTTP");
-  }
-xmlhttp.onreadystatechange=function()
-  {
-  if (xmlhttp.readyState==4 && xmlhttp.status==200)
-    {
-	
-    document.getElementById("showCategories").innerHTML=xmlhttp.responseText;
-    }
-  }
-  var supp;
-
-xmlhttp.open("GET","<?php echo base_url();?>app/billing/getItem/"+category_id,true);
-xmlhttp.send();
-
-}
-
-function getData(category_id)
-{
-if (window.XMLHttpRequest)
-  {
-  xmlhttp2=new XMLHttpRequest();
-  }
-else
-  {// code for IE6, IE5
-  xmlhttp2=new ActiveXObject("Microsoft.XMLHTTP");
-  }
-xmlhttp2.onreadystatechange=function()
-  {
-  if (xmlhttp2.readyState==4 && xmlhttp2.status==200)
-    {
-	
-    document.getElementById("showroom_name").innerHTML=xmlhttp2.responseText;
-    }
-  }
-  var supp;
-
-xmlhttp2.open("GET","<?php echo base_url();?>general/getRoomName/"+category_id,true);
-xmlhttp2.send();
-
-}
-
-function showBedLists(category_id){
-	if (window.XMLHttpRequest)
-  {
-  xmlhttp3=new XMLHttpRequest();
-  }
-else
-  {// code for IE6, IE5
-  xmlhttp3=new ActiveXObject("Microsoft.XMLHTTP");
-  }
-xmlhttp3.onreadystatechange=function()
-  {
-  if (xmlhttp3.readyState==4 && xmlhttp2.status==200)
-    {
-	
-    document.getElementById("bedname").innerHTML=xmlhttp3.responseText;
-    }
-  }
-  var supp;
-
-xmlhttp3.open("GET","<?php echo base_url();?>general/getBedList/"+category_id,true);
-xmlhttp3.send();
-}
-</script>
-                                        <div class="modal-body">
-                                        <table class="table table-hover">
-                                        <tbody>
-                                        <tr>
-                                        	<td width="98">Date</td>
-                                            <td width="250"><input type="text" value="<?php echo date("Y-m-d");?>" name="dDate" id="dDate" placeholder="Date" class="form-control input-sm" style="width: 100%;" required></td>
-                                        </tr>
-                                        <tr>
-                                        	<td>Time</td>
-                                            <td>
-                                            <div class="bootstrap-timepicker">
-                                        	<div class="form-group">
-                                            <div class="input-group">                                            
-                                                <input type="text" class="form-control timepicker" value="<?php echo date("h:i:s A");?>"  name="dTime" id="dTime"/>
-                                                <div class="input-group-addon">
-                                                    <i class="fa fa-clock-o"></i>
-                                                </div>
-                                            </div><!-- /.input group -->
-                                        	</div><!-- /.form group -->
-                                    		</div>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                        	<td>Room Type</td>
-                                            <td>
-                                            <select name="roomType" id="roomType" class="form-control input-sm" style="width: 250px;" onChange="getData(this.value)">
-                                                    	<option value="">All Room Type</option>
-                                                        <?php foreach($room_category as $room_category){?>
-                                                        <option value="<?php echo $room_category->category_id?>"><?php echo $room_category->category_name?></option>
-                                                        <?php }?>
-                                                    </select>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                        	<td>Room Name</td>
-                                            <td>
-                                            				<span id="showroom_name">
-                        									<select name="room_name2" id="room_name2" class="form-control input-sm" style="width: 250px;" required>
-                        										<option value="">- Room Name -</option>
-                        									</select>
-                                            				</span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                        	<td>Bed No./Name</td>
-                                            <td>
-                                            				<span id="bedname">
-                        									<select name="bed2" id="bed2" class="form-control input-sm" style="width: 250px;" required>
-                        										<option value="">- Bed No./Name -</option>
-                        									</select>
-                                            				</span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                        	<td>Reason</td>
-                                            <td><textarea name="reason" placeholder="Reason" class="form-control input-sm" style="width: 100%;" rows="3"></textarea></td>
-                                        </tr>
-                                        </tbody>
-                                        </table>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                                            <button type="submit" class="btn btn-primary" name="btnSave" id="btnSave">Save</button>
-                                        </div>
-                                       
-                                    </div>
-                                    <!-- /.modal-content -->
-                                </div>
-                                <!-- /.modal-dialog -->
+        <?php if ($canTransfer && !empty($transferBeds)): ?>
+            <?php
+                $transferCategories = array();
+                $transferRooms = array();
+                foreach ($transferBeds as $destination) {
+                    $transferCategories[$destination->category_id] = $destination->category_name;
+                    $transferRooms[$destination->room_master_id] = $destination;
+                }
+            ?>
+            <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+                <div class="modal-dialog" role="document">
+                    <form method="post" action="<?php echo html_escape(base_url().'app/ipd/room_transfer'); ?>" onsubmit="return confirm('Transfer the patient to the selected bed now?');">
+                        <?php echo $writeFields; ?>
+                        <input type="hidden" name="opd_no" value="<?php echo html_escape((string) $getOPDPatient->IO_ID); ?>">
+                        <input type="hidden" name="patient_no" value="<?php echo html_escape((string) $getOPDPatient->patient_no); ?>">
+                        <input type="hidden" name="current_bed_id" value="<?php echo html_escape((string) $getOPDPatient->room_id); ?>">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+                                <h4 class="modal-title" id="myModalLabel">Transfer Patient</h4>
                             </div>
-                            </form>
-                            <!-- /.modal -->        
-        
-         <!-- jQuery 2.0.2 -->
-        <script src="http://ajax.googleapis.com/ajax/libs/jquery/2.0.2/jquery.min.js"></script>
-        <!-- Bootstrap -->
-        <script src="<?php echo base_url();?>public/timepicker/js/bootstrap.min.js" type="text/javascript"></script>
-
-        <!-- bootstrap time picker -->
-        <script src="<?php echo base_url();?>public/timepicker/js/plugins/timepicker/bootstrap-timepicker.min.js" type="text/javascript"></script>
-        <!-- AdminLTE App -->
-        <script src="<?php echo base_url();?>public/timepicker/js/AdminLTE/app.js" type="text/javascript"></script>
-        
-        <script type="text/javascript">
-            $(function() {
-
-                //Timepicker
-                $(".timepicker").timepicker({
-                    showInputs: false
-                });
+                            <div class="modal-body">
+                                <p><strong>Current bed:</strong> <?php echo html_escape('Rm '.(string) $getOPDPatient->room_name.' / Bed '.(string) $getOPDPatient->bed_name); ?></p>
+                                <div class="form-group">
+                                    <label for="roomType">Room Category</label>
+                                    <select name="roomType" id="roomType" class="form-control input-sm camcare-select" style="width:100%" required>
+                                        <option value="">Select category</option>
+                                        <?php foreach ($transferCategories as $id => $name): ?>
+                                            <option value="<?php echo html_escape((string) $id); ?>"><?php echo html_escape((string) $name); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="room_name">Destination Room</label>
+                                    <select name="room_name" id="room_name" class="form-control input-sm camcare-select" style="width:100%" required>
+                                        <option value="">Select room</option>
+                                        <?php foreach ($transferRooms as $destination): ?>
+                                            <option value="<?php echo html_escape((string) $destination->room_master_id); ?>" data-category="<?php echo html_escape((string) $destination->category_id); ?>"><?php echo html_escape((string) $destination->room_name); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bed_name">Destination Bed</label>
+                                    <select name="bed_name" id="bed_name" class="form-control input-sm camcare-select" style="width:100%" required>
+                                        <option value="">Select bed</option>
+                                        <?php foreach ($transferBeds as $destination): ?>
+                                            <option value="<?php echo html_escape((string) $destination->room_bed_id); ?>" data-room="<?php echo html_escape((string) $destination->room_master_id); ?>" data-category="<?php echo html_escape((string) $destination->category_id); ?>"><?php echo html_escape((string) $destination->bed_name); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="reason">Reason for Transfer</label>
+                                    <textarea name="reason" id="reason" class="form-control input-sm" rows="3" required></textarea>
+                                </div>
+                                <p class="help-block">The transfer takes effect when you save. Cambodia server date and time will be recorded automatically.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-primary" name="btnSave" value="1">Save Transfer</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        <?php endif; ?>
+        <script src="<?php echo base_url();?>public/js/jquery.min.js"></script>
+        <script src="<?php echo base_url();?>public/js/bootstrap.min.js"></script>
+        <script src="<?php echo base_url();?>public/js/AdminLTE/app.js"></script>
+        <?php $this->load->view('include/camcare_select'); ?>
+        <script>
+            jQuery(function ($) {
+                var category = $('#roomType'), room = $('#room_name'), bed = $('#bed_name');
+                if (!category.length) return;
+                var rooms = room.find('option').map(function () { return this.cloneNode(true); }).get();
+                var beds = bed.find('option').map(function () { return this.cloneNode(true); }).get();
+                function refill(select, items, predicate, enabled) {
+                    select.empty();
+                    items.forEach(function (option) {
+                        if (!option.value || predicate(option)) select.append(option.cloneNode(true));
+                    });
+                    select.val('').prop('disabled', !enabled).trigger('change.select2');
+                }
+                function refreshRooms() {
+                    refill(room, rooms, function (option) {
+                        return category.val() && option.getAttribute('data-category') === category.val();
+                    }, !!category.val());
+                    refreshBeds();
+                }
+                function refreshBeds() {
+                    refill(bed, beds, function (option) {
+                        return room.val() && option.getAttribute('data-room') === room.val() &&
+                            option.getAttribute('data-category') === category.val();
+                    }, !!room.val());
+                }
+                category.on('change', refreshRooms);
+                room.on('change', refreshBeds);
+                refreshRooms();
             });
         </script>
-        
-         <!-- DATE -->
-         <script src="<?php echo base_url();?>public/datepicker/js/jquery-1.9.1.min.js"></script>
-        <script src="<?php echo base_url();?>public/datepicker/js/bootstrap-datepicker.js"></script>
-        <script type="text/javascript">
-            // When the document is ready
-            $(document).ready(function () {
-                
-                $('#dDate').datepicker({
-                    //format: "dd/mm/yyyy"
-					format: "yyyy-mm-dd"
-                });  
-				$('#dDate_to').datepicker({
-                    //format: "dd/mm/yyyy"
-					format: "yyyy-mm-dd"
-                });  
-            
-            });
-        </script>
-        <!-- END DATE -->
     </body>
 </html>
